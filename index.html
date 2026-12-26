@@ -58,7 +58,7 @@
   body.force-landscape h1.title{font-size:calc(var(--u)*5.6)}
   body.force-landscape .menu-desc{font-size:calc(var(--u)*1.7);line-height:1.6}
   body.force-landscape .ctrl-list{margin-top:calc(var(--u)*1.4)}
-  body.force-landscape .track-card .thumb{height:calc(var(--u)*2.6)}
+  body.force-landscape .track-card .thumb{height:calc(var(--u)*1.7)}
   body.force-landscape .track-card .tc-name{font-size:calc(var(--u)*1.65);white-space:nowrap}
   body.force-landscape .track-card .tc-desc{font-size:calc(var(--u)*1.2)}
   body.force-landscape .car-row{margin-top:calc(var(--u)*1.4)}
@@ -251,21 +251,24 @@
     font:800 calc(var(--u)*1.55)/1 inherit;color:#fff;vertical-align:middle}
   kbd.wide{min-width:calc(var(--u)*7)}
   .pick-title{font-size:calc(var(--u)*1.5);font-weight:950;letter-spacing:.16em;color:#bae6fd;margin:0 0 calc(var(--u)*.6)}
-  .track-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.2)}
+  .track-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.9)}
   .track-card{border:2px solid rgba(165,200,255,.35);border-radius:calc(var(--u)*1.5);overflow:hidden;
     background:rgba(10,16,48,.72);color:#e0eaff;text-align:left;padding:0;transition:transform .12s,border-color .12s}
   .track-card:hover{transform:translateY(-3px)}
   .track-card.sel{border-color:#facc15;box-shadow:0 0 calc(var(--u)*2) rgba(250,204,21,.5)}
-  .track-card .thumb{height:calc(var(--u)*3.6);position:relative}
+  .track-card .thumb{height:calc(var(--u)*2.4);position:relative}
   .track-card .thumb::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
     width:46%;height:78%;background:linear-gradient(180deg,#3f465e,#232839);
     clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
   .thumb.beach{background:linear-gradient(180deg,#38bdf8 55%,#7dd3a8 56%)}
   .thumb.neon{background:linear-gradient(180deg,#141038 55%,#1d2450 56%)}
   .thumb.canyon{background:linear-gradient(180deg,#fb923c 55%,#b4562f 56%)}
-  .track-card .tc-body{padding:calc(var(--u)*.6) calc(var(--u)*.9) calc(var(--u)*.8)}
-  .track-card .tc-name{font-size:calc(var(--u)*1.7);font-weight:950}
-  .track-card .tc-desc{font-size:calc(var(--u)*1.25);color:#a5b4fc;margin-top:calc(var(--u)*.25);line-height:1.45}
+  .thumb.snow{background:linear-gradient(180deg,#7db8ec 55%,#eef7ff 56%)}
+  .thumb.sakura{background:linear-gradient(180deg,#a8c8f0 40%,#f9c8dc 56%,#7ab56e 57%)}
+  .thumb.desert{background:linear-gradient(180deg,#38b6e8 55%,#eec27a 56%)}
+  .track-card .tc-body{padding:calc(var(--u)*.45) calc(var(--u)*.8) calc(var(--u)*.55)}
+  .track-card .tc-name{font-size:calc(var(--u)*1.58);font-weight:950;white-space:nowrap}
+  .track-card .tc-desc{font-size:calc(var(--u)*1.18);color:#a5b4fc;margin-top:calc(var(--u)*.2);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .car-row{display:flex;align-items:center;gap:calc(var(--u)*.9);margin-top:calc(var(--u)*.9);flex-wrap:wrap}
   .swatch{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);min-width:30px;min-height:30px;border-radius:50%;
     border:3px solid rgba(255,255,255,.35);padding:0}
@@ -275,6 +278,8 @@
     border-radius:99px;padding:calc(var(--u)*.55) calc(var(--u)*1.2);cursor:pointer}
   .auto-gas input{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);accent-color:#f97316;cursor:pointer}
   .btn-row{display:flex;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1.1);flex-wrap:wrap;align-items:center}
+  #menuOverlay .btn-row{position:sticky;bottom:calc(var(--u)*.6);z-index:2;padding:calc(var(--u)*.7);
+    border-radius:calc(var(--u)*2);background:rgba(4,7,28,.72);backdrop-filter:blur(6px)}
   .btn{min-height:calc(var(--u)*4.9);padding:0 calc(var(--u)*3);border-radius:99px;border:none;
     font-size:calc(var(--u)*1.95);font-weight:950;letter-spacing:.08em;transition:transform .12s,filter .12s}
   .btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
@@ -435,7 +440,7 @@
     <div class="overlay" id="menuOverlay">
       <div class="menu-grid">
         <div>
-          <div class="kicker">真 3D 横屏竞速 · 漂移集气</div>
+          <div class="kicker">真 3D 横屏竞速 · 6 张赛道 · 漂移集气</div>
           <h1 class="title">漂移飞车</h1>
           <p class="menu-desc">和 7 位车手同场竞速，跑满 <b id="menuLaps">3 圈</b>抢名次。弯道按住 <b>Shift + 方向键</b>漂移集气，
             松开自动<b>小喷</b>，长漂出<b>双喷</b>；氮气攒满按<b>空格</b>冲刺。撞墙撞车会掉<b>耐久</b>，
@@ -543,7 +548,27 @@ var TRACKS=[
   sun:0xffb37a,sunI:2.7,hemiSky:0xffd9b0,hemiGround:0x8a4a2a,hemiI:0.95,amb:0xffc4a0,
   kerb:[0xfacc15,0x7c2d12],barrier:[0xf8fafc,0xea580c],mountain:0x8a3b1d,mountain2:0xc96a3b,
   pts:[[0,-200,0],[110,-185,3],[185,-105,5],[145,-15,4],[195,70,2],[130,150,0],[40,185,-1],
-       [-45,140,1],[-60,60,3],[-155,90,5],[-195,-5,4],[-140,-80,2],[-175,-155,1],[-85,-195,0]]}
+       [-45,140,1],[-60,60,3],[-155,90,5],[-195,-5,4],[-140,-80,2],[-175,-155,1],[-85,-195,0]]},
+ {name:'雪山小镇',icon:'❄️',desc:'发夹弯多 · 路面更滑',aiBonus:0.6,theme:'snow',grip:0.82,drift:1.18,
+  skyTop:'#4a90d9',skyBot:'#eaf6ff',fog:0xdceefb,ground:0xe8f2fa,skirt:0xc9ddef,
+  sun:0xfff4e0,sunI:2.6,hemiSky:0xd8ecff,hemiGround:0xaecbe4,hemiI:1.0,amb:0xcfe6ff,
+  kerb:[0x2563eb,0xf8fafc],barrier:[0xf8fafc,0x38bdf8],mountain:0xdcecf7,mountain2:0xb9d4ea,
+  pts:[[0,-185,2],[75,-178,4],[135,-135,6],[122,-80,5],[158,-38,3],[182,32,2],[138,72,4],
+       [155,132,3],[85,168,1],[12,145,0],[-52,172,-1],[-122,138,0],[-105,72,2],[-158,58,4],
+       [-178,-12,5],[-130,-52,4],[-152,-125,3],[-78,-168,2]]},
+ {name:'樱花山道',icon:'🌸',desc:'连续S弯 · 漂移集气快',aiBonus:0.8,theme:'sakura',grip:1.08,drift:1.3,
+  skyTop:'#7aa7e8',skyBot:'#ffe3ee',fog:0xf6d7e4,ground:0x74b06a,skirt:0x55854e,
+  sun:0xffe3c2,sunI:2.8,hemiSky:0xffe0ec,hemiGround:0x6f9a68,hemiI:1.0,amb:0xffd9e8,
+  kerb:[0xec4899,0xf8fafc],barrier:[0xf8fafc,0xf472b6],mountain:0x5d8f6a,mountain2:0x87b57e,
+  pts:[[0,-172,0],[62,-158,1],[104,-182,2],[156,-132,2],[142,-76,1],[170,-24,0],[140,24,1],
+       [166,80,2],[116,132,1],[66,112,0],[14,166,-1],[-58,140,0],[-90,170,1],[-152,124,1],
+       [-132,66,0],[-170,14,0],[-136,-38,1],[-160,-100,1],[-100,-142,0],[-60,-128,-1]]},
+ {name:'沙漠绿洲',icon:'🏜️',desc:'长直道接急弯 · 高速',aiBonus:0.7,theme:'desert',grip:0.96,drift:1.05,
+  skyTop:'#2f7fd0',skyBot:'#ffe0b3',fog:0xf2cf9e,ground:0xe3ac5f,skirt:0xc98d45,
+  sun:0xffe9c4,sunI:3.1,hemiSky:0xcfe8ff,hemiGround:0xd9a860,hemiI:1.05,amb:0xffe2b8,
+  kerb:[0xb45309,0xf8fafc],barrier:[0xf8fafc,0xd97706],mountain:0xd99a55,mountain2:0xc07f3e,
+  pts:[[-150,-105,0],[-40,-118,0],[80,-112,0],[175,-95,1],[228,-45,1],[205,25,0],[235,80,1],
+       [160,118,0],[45,108,0],[-70,120,0],[-175,100,1],[-232,45,1],[-205,-25,0],[-238,-75,0]]}
 ];
 var AI_DEFS=[
  {name:'阿杰',color:'#3b82f6'},{name:'小琳',color:'#ec4899'},{name:'大鹏',color:'#facc15'},
@@ -744,14 +769,16 @@ function skirtGeometry(side){
 }
 function asphaltTexture(L){
   var tex=canvasTexture(1024,1024,function(g,w,h){
-    g.fillStyle=L.night?'#2b2f47':'#454b5e';g.fillRect(0,0,w,h);
+    g.fillStyle=L.night?'#2b2f47':L.theme==='snow'?'#5d7186':L.theme==='desert'?'#5a4f45':
+      L.theme==='sakura'?'#4a4458':'#454b5e';g.fillRect(0,0,w,h);
     for(var i=0;i<9000;i++){
       g.fillStyle='rgba('+(Math.random()<0.5?'255,255,255':'0,0,0')+','+(Math.random()*0.09)+')';
       g.fillRect(Math.random()*w,Math.random()*h,2.2,2.2);
     }
     g.fillStyle='rgba(0,0,0,.16)';
     g.fillRect(w*0.16,0,w*0.13,h);g.fillRect(w*0.71,0,w*0.13,h);
-    g.fillStyle=L.night?'#a5f3fc':'#f8fafc';
+    g.fillStyle=L.night?'#a5f3fc':L.theme==='snow'?'#dbeafe':L.theme==='sakura'?'#fbcfe8':
+      L.theme==='desert'?'#fde68a':'#f8fafc';
     g.fillRect(w*0.025,0,w*0.022,h);g.fillRect(w*0.953,0,w*0.022,h);
     [0.355,0.645].forEach(function(u){
       g.fillRect(w*u-w*0.011,0,w*0.022,h*0.52);
@@ -879,7 +906,9 @@ function buildWorld(ti){
   var sky=new THREE.Mesh(new THREE.SphereGeometry(900,24,14),
     new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false}));
   worldGroup.add(sky);
-  var sunDir=new THREE.Vector3(L.theme==='canyon'?-0.55:0.6,L.night?0.75:0.85,-0.45).normalize();
+  var sunDir=new THREE.Vector3(
+    L.theme==='canyon'||L.theme==='desert'?-0.55:L.theme==='snow'?0.45:0.6,
+    L.night?0.75:L.theme==='desert'?0.95:0.85,-0.45).normalize();
   worldGroup.userData.sunDir=sunDir;
   var sunBall=new THREE.Mesh(new THREE.SphereGeometry(L.night?26:34,20,14),
     new THREE.MeshBasicMaterial({color:L.night?0xfef9c3:0xfff3b0,fog:false}));
@@ -905,9 +934,27 @@ function buildWorld(ti){
         x:Math.cos(ca)*cr+rand(-cs,cs),y:cy+rand(-4,5),z:Math.sin(ca)*cr+rand(-cs*0.4,cs*0.4),
         sx:cs*rand(0.8,1.3),sy:cs*0.32,sz:cs*0.6});
     }
+    var cloudCol=L.theme==='snow'?0xeef4fb:L.theme==='sakura'?0xfff0f5:L.theme==='desert'?0xfff6e6:0xffffff;
     var clouds=instanced(new THREE.SphereGeometry(1,12,9),
-      std(0xffffff,1,0,{transparent:true,opacity:0.92,emissive:0x8899bb,emissiveIntensity:0.25}),cloudTr,false);
+      std(cloudCol,1,0,{transparent:true,opacity:0.92,emissive:0x8899bb,emissiveIntensity:0.25}),cloudTr,false);
     worldGroup.add(clouds);
+  }
+
+  if(L.theme==='snow'||L.theme==='sakura'){
+    var fallN=520,fallPos=new Float32Array(fallN*3),fallSpd=new Float32Array(fallN),fallPh=new Float32Array(fallN);
+    for(var fi=0;fi<fallN;fi++){
+      var fa=rand(0,Math.PI*2),fr=Math.sqrt(Math.random())*330;
+      fallPos[fi*3]=Math.cos(fa)*fr;fallPos[fi*3+1]=rand(1,48);fallPos[fi*3+2]=Math.sin(fa)*fr;
+      fallSpd[fi]=L.theme==='snow'?rand(2.2,4.2):rand(1.4,2.8);fallPh[fi]=rand(0,6.28);
+    }
+    var fallGeo=new THREE.BufferGeometry();
+    fallGeo.setAttribute('position',new THREE.BufferAttribute(fallPos,3));
+    var fallPts=new THREE.Points(fallGeo,new THREE.PointsMaterial({
+      color:L.theme==='snow'?0xffffff:0xf9a8d4,size:L.theme==='snow'?0.55:0.5,
+      map:softDotTexture(),transparent:true,opacity:0.9,depthWrite:false}));
+    fallPts.frustumCulled=false;
+    worldGroup.add(fallPts);
+    worldGroup.userData.fall={pos:fallPos,spd:fallSpd,ph:fallPh,geo:fallGeo,n:fallN};
   }
 
   /* ground / ocean / mountains */
@@ -919,10 +966,23 @@ function buildWorld(ti){
       std(0x0e8fd8,0.25,0.1,{emissive:0x065a8a,emissiveIntensity:0.35}));
     ocean.rotation.x=-Math.PI/2;ocean.position.y=-4.6;
     worldGroup.add(ocean);
+  }else if(L.theme==='desert'||L.theme==='snow'||L.theme==='sakura'){
+    if(L.theme==='desert'){
+      var sandRing=new THREE.Mesh(new THREE.CircleGeometry(64,36),std(0xf2d492,1));
+      sandRing.rotation.x=-Math.PI/2;sandRing.position.y=-4.08;sandRing.scale.set(1.7,1,1);
+      sandRing.receiveShadow=true;worldGroup.add(sandRing);
+    }
+    var lake=new THREE.Mesh(new THREE.CircleGeometry(L.theme==='snow'?60:52,36),
+      std(L.theme==='desert'?0x14b8c8:L.theme==='snow'?0xbfe3f5:0x7fc8e8,0.15,0.1,
+        {emissive:L.theme==='desert'?0x0a6a7a:0x3a7ca8,emissiveIntensity:0.3}));
+    lake.rotation.x=-Math.PI/2;lake.position.set(0,-4.0,L.theme==='snow'?10:0);
+    if(L.theme==='desert')lake.scale.set(1.7,1,1);
+    lake.receiveShadow=true;worldGroup.add(lake);
   }
   var mountTr=[];
   for(var mi=0;mi<26;mi++){
-    var ma=mi/26*Math.PI*2+seeded(mi*7+ti)*0.2,mr=rand(470,680),mh=rand(70,175);
+    var ma=mi/26*Math.PI*2+seeded(mi*7+ti)*0.2,mr=rand(470,680),
+      mh=L.theme==='desert'?rand(38,95):L.theme==='snow'?rand(95,200):rand(70,175);
     mountTr.push({x:Math.cos(ma)*mr,y:mh/2-8,z:Math.sin(ma)*mr,
       sx:rand(90,180),sy:mh,sz:rand(90,170),ry:rand(0,3),
       color:new THREE.Color(mi%2?L.mountain:L.mountain2)});
@@ -1025,9 +1085,14 @@ function buildWorld(ti){
 
   /* scenery props (instanced per part) */
   var trunkTr=[],leafTr=[],leaf2Tr=[],buildTr=[],rockTr=[],cactusTr=[],umbTr=[],signTr=[];
+  var pineTr=[],cabinTr=[],roofTr=[],winTr=[],duneTr=[];
   var leafCols=[new THREE.Color(0x2fa355),new THREE.Color(0x22b45e),new THREE.Color(0x3cb96b),new THREE.Color(0x2a9450)];
   var rockCols=[new THREE.Color(0x9a4a26),new THREE.Color(0xb4562f),new THREE.Color(0x8a3b1d)];
   var umbCols=[new THREE.Color(0xef4444),new THREE.Color(0x0ea5e9),new THREE.Color(0xf59e0b),new THREE.Color(0xec4899)];
+  var pineCols=[new THREE.Color(0x1e6b4a),new THREE.Color(0x2a7d57),new THREE.Color(0x3d8f6e),new THREE.Color(0xdcecf7)];
+  var sakuraCols=[new THREE.Color(0xf9a8d4),new THREE.Color(0xf472b6),new THREE.Color(0xfbcfe8),new THREE.Color(0xfda4af)];
+  var duneCols=[new THREE.Color(0xeec27a),new THREE.Color(0xe3ac5f),new THREE.Color(0xf2d492)];
+  var cabinCols=[new THREE.Color(0x8a5a33),new THREE.Color(0x6f4525),new THREE.Color(0x9c6b3f)];
   for(var pd=6;pd<trackLength;pd+=11){
     var psm=sampleAt(pd);
     var r1=seeded(pd*0.37+ti*91);
@@ -1051,6 +1116,45 @@ function buildWorld(ti){
       else if(r1>0.4)cactusTr.push({x:pp.x,y:py+1.7*psc,z:pp.z,ry:pry,s:psc});
       else{trunkTr.push({x:pp.x,y:py+1.6*psc,z:pp.z,s:psc});
         leafTr.push({x:pp.x,y:py+4.2*psc,z:pp.z,s:2*psc,color:leafCols[2]});}
+    }else if(L.theme==='snow'){
+      if(r1>0.8){ /* wooden cabin with snow roof + lit window */
+        var cry=Math.atan2(psm.tan.x,psm.tan.z)+(pside>0?Math.PI:0);
+        cabinTr.push({x:pp.x,y:py+2.1*psc,z:pp.z,ry:cry,sx:7*psc,sy:4.2*psc,sz:6*psc,
+          color:cabinCols[Math.floor(seeded(pd*3)*3)]});
+        roofTr.push({x:pp.x,y:py+5.3*psc,z:pp.z,ry:cry+Math.PI/4,sx:5.9*psc,sy:2.4*psc,sz:5.1*psc,
+          color:new THREE.Color(0xf4f9ff)});
+        var wp=pp.clone().addScaledVector(psm.right,-pside*3.05*psc);
+        winTr.push({x:wp.x,y:py+2.2*psc,z:wp.z,ry:cry,s:psc});
+      }else{ /* snow pine: trunk + two stacked cones */
+        trunkTr.push({x:pp.x,y:py+1.4*psc,z:pp.z,sx:0.8*psc,sy:0.9*psc,sz:0.8*psc});
+        pineTr.push({x:pp.x,y:py+3.6*psc,z:pp.z,ry:pry,s:psc,
+          color:pineCols[Math.floor(seeded(pd*5)*3)]});
+        pineTr.push({x:pp.x,y:py+5.6*psc,z:pp.z,ry:pry+0.4,sx:0.68*psc,sy:0.8*psc,sz:0.68*psc,
+          color:pineCols[seeded(pd*7)>0.55?3:1]});
+      }
+    }else if(L.theme==='sakura'){
+      if(r1>0.86){ /* small shrine: red cabin, dark roof */
+        var sry=Math.atan2(psm.tan.x,psm.tan.z)+(pside>0?Math.PI:0);
+        cabinTr.push({x:pp.x,y:py+1.9*psc,z:pp.z,ry:sry,sx:6*psc,sy:3.8*psc,sz:5.4*psc,
+          color:new THREE.Color(0xb91c1c)});
+        roofTr.push({x:pp.x,y:py+4.8*psc,z:pp.z,ry:sry+Math.PI/4,sx:5.2*psc,sy:2.1*psc,sz:4.6*psc,
+          color:new THREE.Color(0x334155)});
+      }else{ /* cherry tree: dark trunk + pink canopy blobs */
+        trunkTr.push({x:pp.x,y:py+1.7*psc,z:pp.z,s:psc});
+        leafTr.push({x:pp.x,y:py+4.6*psc,z:pp.z,s:2.35*psc,color:sakuraCols[Math.floor(seeded(pd*5)*4)]});
+        leafTr.push({x:pp.x+1.4*psc,y:py+3.7*psc,z:pp.z+0.5*psc,s:1.6*psc,color:sakuraCols[Math.floor(seeded(pd*9)*4)]});
+        leafTr.push({x:pp.x-1.2*psc,y:py+3.9*psc,z:pp.z-0.7*psc,s:1.45*psc,color:sakuraCols[Math.floor(seeded(pd*11)*4)]});
+      }
+    }else if(L.theme==='desert'){
+      if(r1>0.74)duneTr.push({x:pp.x,y:py-0.6*psc,z:pp.z,ry:pry,
+        sx:rand(11,19)*psc,sy:rand(2.6,4.6)*psc,sz:rand(7,12)*psc,
+        color:duneCols[Math.floor(seeded(pd*3)*3)]});
+      else if(r1>0.48)cactusTr.push({x:pp.x,y:py+1.7*psc,z:pp.z,ry:pry,s:psc});
+      else if(r1>0.3){ /* oasis palm */
+        trunkTr.push({x:pp.x,y:py+3*psc,z:pp.z,rz:0.16,sx:0.7*psc,sy:2.1*psc,sz:0.7*psc});
+        leaf2Tr.push({x:pp.x+0.95*psc,y:py+6.1*psc,z:pp.z,s:psc,color:leafCols[1]});
+      }else rockTr.push({x:pp.x,y:py+1.2*psc,z:pp.z,ry:pry,sx:3*psc,sy:rand(2,3.6)*psc,sz:2.7*psc,
+        color:duneCols[Math.floor(seeded(pd*4)*3)]});
     }else{
       if(r1>0.68){ /* palm: bent trunk + frond crown */
         trunkTr.push({x:pp.x,y:py+3*psc,z:pp.z,rz:0.16,sx:0.7*psc,sy:2.1*psc,sz:0.7*psc});
@@ -1070,6 +1174,13 @@ function buildWorld(ti){
         buildTr.push({x:fp.x,y:psm.pos.y+fh/2,z:fp.z,ry:rand(0,3),sx:rand(11,18),sy:fh,sz:rand(11,17)});}
       else if(L.theme==='canyon')rockTr.push({x:fp.x,y:psm.pos.y+2,z:fp.z,ry:rand(0,3),
         sx:rand(4,7),sy:rand(3.5,7),sz:rand(4,6),color:rockCols[Math.floor(seeded(pd*4)*3)]});
+      else if(L.theme==='snow'){trunkTr.push({x:fp.x,y:psm.pos.y+1.5,z:fp.z,s:1});
+        pineTr.push({x:fp.x,y:psm.pos.y+4,z:fp.z,ry:rand(0,3),s:1.15,color:pineCols[1]});
+        pineTr.push({x:fp.x,y:psm.pos.y+6.2,z:fp.z,ry:rand(0,3),sx:0.78,sy:0.9,sz:0.78,color:pineCols[3]});}
+      else if(L.theme==='sakura'){trunkTr.push({x:fp.x,y:psm.pos.y+1.8,z:fp.z,s:1.1});
+        leafTr.push({x:fp.x,y:psm.pos.y+4.9,z:fp.z,s:2.6,color:sakuraCols[Math.floor(seeded(pd*6)*4)]});}
+      else if(L.theme==='desert')duneTr.push({x:fp.x,y:psm.pos.y-0.5,z:fp.z,ry:rand(0,3),
+        sx:rand(13,22),sy:rand(3,5.5),sz:rand(8,13),color:duneCols[Math.floor(seeded(pd*4)*3)]});
       else{trunkTr.push({x:fp.x,y:psm.pos.y+1.7,z:fp.z,s:1.1});
         leafTr.push({x:fp.x,y:psm.pos.y+4.8,z:fp.z,s:2.5,color:leafCols[Math.floor(seeded(pd*6)*4)]});}
     }
@@ -1090,11 +1201,24 @@ function buildWorld(ti){
     std(0x2f9e5f,0.9),cactusTr,true));
   worldGroup.add(instanced(new THREE.ConeGeometry(2.1,0.85,9),
     std(0xffffff,0.85),umbTr,true));
+  worldGroup.add(instanced(new THREE.ConeGeometry(1.9,5.2,8),
+    std(0xffffff,0.95,0,{flatShading:true}),pineTr,true));
+  worldGroup.add(instanced(new THREE.BoxGeometry(1,1,1),
+    std(0xffffff,0.92),cabinTr,true));
+  worldGroup.add(instanced(new THREE.ConeGeometry(1,1,4),
+    std(0xffffff,0.9,0,{flatShading:true}),roofTr,true));
+  worldGroup.add(instanced(new THREE.BoxGeometry(1.5,1.3,0.18),
+    std(0xffdf8a,0.4,0,{emissive:0xffc94d,emissiveIntensity:1.5}),winTr,false));
+  worldGroup.add(instanced(new THREE.SphereGeometry(1,14,9),
+    std(0xffffff,1,0,{flatShading:true}),duneTr,true));
 
   /* billboards */
-  var words=L.theme==='beach'?['海滨小镇','椰风海岸','漂移集气','小喷！']:
-            L.theme==='neon'?['霓虹都市','夜行者','氮气连喷','双喷！']:
-                             ['落日峡谷','峡谷飞车','长漂双喷','冲刺！'];
+  var words=({beach:['海滨小镇','椰风海岸','漂移集气','小喷！'],
+    neon:['霓虹都市','夜行者','氮气连喷','双喷！'],
+    canyon:['落日峡谷','峡谷飞车','长漂双喷','冲刺！'],
+    snow:['雪山小镇','发夹弯','雪地漂移','抓地低！'],
+    sakura:['樱花山道','连续S弯','花瓣飞舞','集气快！'],
+    desert:['沙漠绿洲','长直道','急弯小心','全速冲！']})[L.theme]||['漂移飞车','冲刺！'];
   var postTr=[];
   for(var bd=140;bd<trackLength;bd+=230){
     var bsm=sampleAt(bd),bside=(Math.floor(bd/230)%2)?1:-1;
@@ -1398,10 +1522,11 @@ function buildTrackCards(){
     var b=document.createElement('button');
     b.className='track-card'+(i===trackIdx?' sel':'');
     b.innerHTML='<div class="thumb '+t.theme+'"></div><div class="tc-body"><div class="tc-name">'+
-      t.icon+' '+t.name+'</div><div class="tc-desc">'+t.desc+'<br>'+raceLaps+' 圈 · '+DIFFS[difficulty].label+' · 8人竞速</div></div>';
+      t.icon+' '+t.name+'</div><div class="tc-desc">'+t.desc+'</div></div>';
     b.setAttribute('aria-label','选择赛道 '+t.name);
     b.addEventListener('click',function(){
-      trackIdx=i;resetRace();buildTrackCards();beep(660,.08,'sine',.06);
+      trackIdx=i;resetRace();buildTrackCards();
+      toast(t.icon+' '+t.name+' · '+t.desc);beep(660,.08,'sine',.06);
     });
     box.appendChild(b);
   });
@@ -1622,6 +1747,7 @@ function update(dt){
   if(player.boost>0)player.boost-=dt;
 
   var here=sampleAt(player.z);
+  var gripF=L.grip||1,driftF=L.drift||1;
   var speedPct=player.speed/MAX_SPEED;
   var steer=(keys.right?1:0)-(keys.left?1:0);
   var autoGas=$('autoGas').checked;
@@ -1633,8 +1759,8 @@ function update(dt){
     if(!keys.drift||player.speed<13){endDrift();}
     else{
       if(steer!==0)player.driftDir=steer;
-      player.driftCharge+=dt*(0.75+speedPct*0.55);
-      player.nitro=clamp(player.nitro+dt*24,0,100);
+      player.driftCharge+=dt*(0.75+speedPct*0.55)*driftF;
+      player.nitro=clamp(player.nitro+dt*24*Math.sqrt(driftF),0,100);
       spawnDriftSmoke();
       if(Math.random()<0.5)noiseBurst(0.06,0.028,3200);
     }
@@ -1647,23 +1773,23 @@ function update(dt){
   var boostFactor=player.hp<=0?0.74:(player.hp<30?0.95:1);
   var top=player.boost>0?(player.boostKind==='nitro'?NITRO_TOP:MINI_TOP)*boostFactor
                          :MAX_SPEED*dmgFactor;
-  if(keys.down&&!drifting)player.speed-=dt*27;
+  if(keys.down&&!drifting)player.speed-=dt*27*gripF;
   else if(gas||player.boost>0){
     var accel=(player.boost>0?16.5:11.5)*(1-player.speed/(top*1.28));
     if(player.hp<=0&&player.boost<=0)accel*=0.7;
     player.speed+=dt*Math.max(2,accel);
   }else player.speed-=dt*5;
-  if(drifting)player.speed-=dt*2.1;
+  if(drifting)player.speed-=dt*2.1*gripF;
   if(Math.abs(player.x)>1&&player.speed>24)player.speed-=dt*13;
   player.speed=clamp(player.speed,0,top+3);
   if(player.boost<=0&&player.speed>MAX_SPEED*dmgFactor)
     player.speed=Math.max(MAX_SPEED*dmgFactor,player.speed-dt*9);
 
-  var steerPower=drifting?3.1:2.3;
+  var steerPower=(drifting?3.1:2.3)*(0.68+0.32*gripF);
   player.x+=steer*steerPower*dt*clamp(speedPct*1.25,0.12,1.12);
   var grip=drifting?0.3:1;
   /* centrifugal push out of the bend (curve>0 = right bend, pushes left) */
-  player.x-=here.curve*player.speed*player.speed*0.0038*grip*dt*8;
+  player.x-=here.curve*player.speed*player.speed*0.0038*grip/Math.max(gripF,0.7)*dt*8;
   player.steerVis+=(steer-player.steerVis)*Math.min(1,dt*9);
   var targetYaw=drifting?-player.driftDir*0.58:-steer*0.1;
   player.yaw+=(targetYaw-player.yaw)*Math.min(1,dt*(drifting?6.5:9));
@@ -1725,7 +1851,7 @@ function update(dt){
     var look=clamp(o.speed*1.15,34,72);
     var maxCurve=Math.max(Math.abs(sampleAt(o.z+look*0.45).curve),
                           Math.abs(sampleAt(o.z+look).curve)*0.92);
-    var cornerTop=maxCurve>0.0015?Math.sqrt(D.lat*o.skill/maxCurve):999;
+    var cornerTop=maxCurve>0.0015?Math.sqrt(D.lat*o.skill*(L.grip||1)/maxCurve):999;
     var aiTop=o.top+(o.boost>0?D.boostTop:0);
     var target=Math.min(aiTop,cornerTop);
     /* mild rubber band: leaders no longer wait, chasers get a small hand */
@@ -1839,6 +1965,15 @@ function render(dt){
   updateParticleSystem(sparks,dt,0.4,-7.5);
   updateParticleSystem(dmgSmoke,dt,0.55,1.1);
   var nowS=performance.now()/1000;
+  if(worldGroup&&worldGroup.userData.fall){
+    var fall=worldGroup.userData.fall;
+    for(var fi2=0;fi2<fall.n;fi2++){
+      fall.pos[fi2*3+1]-=fall.spd[fi2]*dt;
+      fall.pos[fi2*3]+=Math.sin(nowS*1.3+fall.ph[fi2])*dt*1.6;
+      if(fall.pos[fi2*3+1]<0)fall.pos[fi2*3+1]=48;
+    }
+    fall.geo.attributes.position.needsUpdate=true;
+  }
   repairPickups.forEach(function(pk){
     if(!pk.active)return;
     pk.ring.rotation.z+=dt*1.8;
