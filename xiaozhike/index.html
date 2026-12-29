@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>小纸壳 · 赛博养鱼</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:linear-gradient(180deg,#fff6e9 0%,#ffeeda 55%,#ffe3d3 100%);
+    color:#6b4a2f;min-height:100dvh;
+    padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 18px);
+  }
+  .wrap{max-width:480px;margin:0 auto}
+  header{text-align:center;margin-bottom:12px}
+  h1{font-size:27px;margin:0;letter-spacing:1px;color:#7a4a21}
+  .sub{margin-top:5px;font-size:13.5px;color:#a97c50}
+  .badge{display:inline-block;vertical-align:3px;margin-left:7px;background:#ff9d76;color:#fff;
+    font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.5px}
+  .tabs{display:flex;gap:10px;background:#fffdf8;border:2px solid #f3ddc2;border-radius:20px;padding:6px;
+    box-shadow:0 4px 14px rgba(214,150,90,.16)}
+  .tab{flex:1;border:0;border-radius:15px;padding:14px 6px;font-size:17px;font-weight:700;
+    background:transparent;color:#b08255;cursor:pointer;min-height:54px}
+  .tab.on{background:linear-gradient(180deg,#ffb27d,#ff9464);color:#fff;box-shadow:0 3px 9px rgba(255,148,100,.45)}
+  .card{margin-top:14px;background:#fffdf8;border:2px solid #f3ddc2;border-radius:26px;
+    box-shadow:0 8px 22px rgba(214,150,90,.18);padding:16px 14px 18px;position:relative;overflow:hidden}
+  .hidden{display:none!important}
+  /* ---------- 小纸壳 ---------- */
+  .bubble{min-height:52px;margin:2px 6px 4px;background:#fff3df;border:2px solid #f6d9ae;color:#7a4a21;
+    border-radius:18px;padding:11px 14px;font-size:16px;line-height:1.45;text-align:center;position:relative}
+  .bubble:after{content:"";position:absolute;left:50%;bottom:-9px;width:16px;height:16px;background:#fff3df;
+    border-right:2px solid #f6d9ae;border-bottom:2px solid #f6d9ae;transform:translateX(-50%) rotate(45deg)}
+  #stage{position:relative;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+  #robot{width:min(82vw,330px);height:auto;display:block;margin:6px auto 0}
+  .hint{text-align:center;font-size:13px;color:#b08255;margin-top:2px}
+  .stats{display:flex;gap:10px;margin-top:14px}
+  .stat{flex:1;background:#fff6ea;border:1.5px solid #f3ddc2;border-radius:16px;padding:10px 8px;text-align:center}
+  .stat .k{font-size:12.5px;color:#b08255}
+  .stat .v{font-size:20px;font-weight:800;color:#7a4a21;margin-top:2px}
+  .bar{height:10px;background:#f7e3c8;border-radius:999px;margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb27d,#ff7d9c);border-radius:999px;transition:width .5s}
+  .btns{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;border:0;border-radius:18px;padding:16px 4px;font-size:17px;font-weight:700;cursor:pointer;
+    min-height:58px;color:#fff;background:linear-gradient(180deg,#ffb27d,#ff9464);
+    box-shadow:0 4px 0 #e07a4a,0 8px 16px rgba(255,148,100,.35)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e07a4a}
+  .btn.alt{background:linear-gradient(180deg,#8fd8c7,#5fc4ab);box-shadow:0 4px 0 #43a68c,0 8px 16px rgba(95,196,171,.35)}
+  .btn.alt:active{box-shadow:0 1px 0 #43a68c}
+  .btn.pink{background:linear-gradient(180deg,#ffa4bc,#ff7d9c);box-shadow:0 4px 0 #e05d7f,0 8px 16px rgba(255,125,156,.35)}
+  .btn.pink:active{box-shadow:0 1px 0 #e05d7f}
+  .heart{position:absolute;font-size:22px;pointer-events:none;animation:floatUp 1.5s ease-out forwards;z-index:5}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(6px) scale(.6)}18%{opacity:1}
+    100%{opacity:0;transform:translateY(-92px) scale(1.15) rotate(10deg)}}
+  /* ---------- 赛博养鱼 ---------- */
+  #tankWrap{position:relative;border-radius:22px;overflow:hidden;border:3px solid #bfe3ea;
+    box-shadow:inset 0 0 0 3px #ffffff88,0 6px 16px rgba(90,160,190,.25);touch-action:none}
+  #tank{display:block;width:100%;height:400px}
+  .tankTop{position:absolute;top:0;left:0;right:0;height:16px;
+    background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none}
+  footer{text-align:center;font-size:12.5px;color:#c09a6e;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>小纸壳 · 赛博养鱼<span class="badge">v1</span></h1>
+    <div class="sub">一个小纸盒机器人，和一缸慢慢长大的小鱼</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab on" id="tabRobot" type="button">📦 小纸壳</button>
+    <button class="tab" id="tabFish" type="button">🐠 赛博养鱼</button>
+  </nav>
+
+  <!-- 小纸壳模式 -->
+  <section class="card" id="panelRobot">
+    <div class="bubble" id="bubble">你好呀，我是小纸壳，今天也想陪你待一会儿。</div>
+    <div id="stage" aria-label="小纸壳机器人，点一点摸摸头">
+      <svg id="robot" viewBox="0 0 320 330" role="img" aria-label="小纸壳机器人">
+        <defs>
+          <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7cf9d"/><stop offset="1" stop-color="#eda968"/>
+          </linearGradient>
+          <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#33415e"/><stop offset="1" stop-color="#1e2740"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="160" cy="312" rx="92" ry="13" fill="#f0d3ac"/>
+        <g id="bodyG">
+          <!-- 小脚 -->
+          <rect x="104" y="288" width="42" height="20" rx="10" fill="#d98d4e"/>
+          <rect x="174" y="288" width="42" height="20" rx="10" fill="#d98d4e"/>
+          <!-- 小胳膊 -->
+          <g id="armL"><rect x="30" y="196" width="34" height="66" rx="17" fill="#eda968" transform="rotate(18 47 196)"/>
+            <circle cx="36" cy="258" r="15" fill="#f7cf9d"/></g>
+          <g id="armR"><rect x="256" y="196" width="34" height="66" rx="17" fill="#eda968" transform="rotate(-18 273 196)"/>
+            <circle cx="284" cy="258" r="15" fill="#f7cf9d"/></g>
+          <!-- 纸盒身体 -->
+          <rect x="58" y="66" width="204" height="228" rx="30" fill="url(#card)" stroke="#d98d4e" stroke-width="4"/>
+          <!-- 盒盖小耳朵 -->
+          <path d="M66 78 Q44 34 92 30 Q118 30 118 66 Z" fill="#f2bd7f" stroke="#d98d4e" stroke-width="4"/>
+          <path d="M254 78 Q276 34 228 30 Q202 30 202 66 Z" fill="#f2bd7f" stroke="#d98d4e" stroke-width="4"/>
+          <!-- 胶带 -->
+          <rect x="138" y="58" width="44" height="30" rx="6" fill="#ffe9c4" opacity=".92" transform="rotate(-3 160 73)"/>
+          <!-- OLED 脸 -->
+          <rect x="84" y="102" width="152" height="118" rx="34" fill="url(#screen)"/>
+          <rect x="94" y="110" width="66" height="20" rx="10" fill="#ffffff" opacity=".10"/>
+          <!-- 腮红 -->
+          <ellipse cx="104" cy="190" rx="13" ry="8" fill="#ff9db4" opacity=".85"/>
+          <ellipse cx="216" cy="190" rx="13" ry="8" fill="#ff9db4" opacity=".85"/>
+          <!-- 普通眼睛 -->
+          <g id="eyesNormal">
+            <g id="eyeL"><ellipse cx="126" cy="156" rx="15" ry="19" fill="#8ff2d2"/>
+              <ellipse id="pupilL" cx="126" cy="158" rx="7" ry="10" fill="#17352b"/>
+              <circle id="glintL" cx="121" cy="149" r="3.4" fill="#fff"/></g>
+            <g id="eyeR"><ellipse cx="194" cy="156" rx="15" ry="19" fill="#8ff2d2"/>
+              <ellipse id="pupilR" cx="194" cy="158" rx="7" ry="10" fill="#17352b"/>
+              <circle id="glintR" cx="189" cy="149" r="3.4" fill="#fff"/></g>
+          </g>
+          <!-- 委屈眼睛 -->
+          <g id="eyesSad" style="display:none" stroke="#8ff2d2" stroke-width="6" fill="none" stroke-linecap="round">
+            <path d="M112 150 Q126 162 140 150"/><path d="M180 150 Q194 162 208 150"/>
+            <path d="M110 132 L140 140" stroke-width="5"/><path d="M210 132 L180 140" stroke-width="5"/>
+          </g>
+          <!-- 开心眼睛 -->
+          <g id="eyesHappy" style="display:none" stroke="#ffd98a" stroke-width="7" fill="none" stroke-linecap="round">
+            <path d="M111 162 Q126 142 141 162"/><path d="M179 162 Q194 142 209 162"/>
+          </g>
+          <!-- 嘴巴 -->
+          <path id="mouth" d="M146 192 Q160 203 174 192" stroke="#8ff2d2" stroke-width="5.5"
+                fill="none" stroke-linecap="round"/>
+          <!-- 肚子小口袋 -->
+          <rect x="126" y="238" width="68" height="42" rx="14" fill="#f7cf9d" stroke="#d98d4e" stroke-width="3.5"/>
+          <path d="M160 268 c-10-9-18-4-18 3 0 8 10 12 18 18 8-6 18-10 18-18 0-7-8-12-18-3z" fill="#ff7d9c"/>
+        </g>
+      </svg>
+    </div>
+    <div class="hint">把手指靠近一点，它会转头看你 · 点一点它的头也可以</div>
+    <div class="stats">
+      <div class="stat"><div class="k">亲密度</div><div class="v" id="intimacyV">0</div>
+        <div class="bar"><i id="intimacyBar"></i></div></div>
+      <div class="stat"><div class="k">摸头次数</div><div class="v" id="patsV">0</div>
+        <div class="k" id="levelV" style="margin-top:8px">刚刚认识</div></div>
+    </div>
+    <div class="btns">
+      <button class="btn pink" id="btnPat" type="button">摸摸头</button>
+      <button class="btn" id="btnNod" type="button">点点头</button>
+      <button class="btn alt" id="btnChat" type="button">聊聊天</button>
+    </div>
+  </section>
+
+  <!-- 赛博养鱼模式 -->
+  <section class="card hidden" id="panelFish">
+    <div class="bubble" id="fishBubble">点一点水面，或者按「喂鱼」，小鱼会游过来吃饭。</div>
+    <div id="tankWrap">
+      <canvas id="tank"></canvas>
+      <div class="tankTop"></div>
+    </div>
+    <div class="hint">点水面撒食 · 鱼吃饱了会慢慢长大</div>
+    <div class="stats">
+      <div class="stat"><div class="k">喂食次数</div><div class="v" id="feedsV">0</div></div>
+      <div class="stat"><div class="k">鱼鱼成长</div><div class="v" id="growthV">Lv.1</div>
+        <div class="bar"><i id="growthBar"></i></div></div>
+    </div>
+    <div class="btns">
+      <button class="btn alt" id="btnFeed" type="button">喂鱼</button>
+      <button class="btn" id="btnBubble" type="button">吹泡泡</button>
+    </div>
+  </section>
+
+  <footer>进度会自动保存在这台手机的浏览器里<br>小纸壳 · 赛博养鱼 v1</footer>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+/* ---------- 存档 ---------- */
+var KEY="xiaozhike_v1_state";
+var state={pats:0,intimacy:0,feeds:0,growth:0};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(saved)for(var k in state)if(typeof saved[k]==="number")state[k]=saved[k];}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+/* ---------- 模式切换 ---------- */
+var mode="robot";
+function setMode(m){
+  mode=m;
+  $("panelRobot").classList.toggle("hidden",m!=="robot");
+  $("panelFish").classList.toggle("hidden",m!=="fish");
+  $("tabRobot").classList.toggle("on",m==="robot");
+  $("tabFish").classList.toggle("on",m==="fish");
+  if(m==="fish")resizeTank();
+}
+$("tabRobot").onclick=function(){setMode("robot")};
+$("tabFish").onclick=function(){setMode("fish")};
+
+/* ---------- 小纸壳 ---------- */
+var lines=[
+  "你好呀，我是小纸壳，今天也想陪你待一会儿。",
+  "纸盒子不大，但装得下今天的好心情。",
+  "你把手伸过来，我就知道你来啦。",
+  "慢慢来，不着急，我陪你一起慢慢来。",
+  "隔壁鱼缸里的小鱼，今天也游得很认真。",
+  "累了就歇一会儿，我帮你把烦恼装进盒子里。",
+  "我是一只小纸壳，里面装的是陪伴。",
+  "今天也要好好吃饭，好好睡觉哦。"
+];
+var lineIdx=0,busy=false,mood="normal";
+function say(t){$("bubble").textContent=t}
+function setMood(m){
+  mood=m;
+  $("eyesNormal").style.display=m==="normal"?"":"none";
+  $("eyesSad").style.display=m==="sad"?"":"none";
+  $("eyesHappy").style.display=m==="happy"?"":"none";
+  $("mouth").setAttribute("d",
+    m==="sad"?"M147 199 Q153 192 160 199 Q167 206 173 199":
+    m==="happy"?"M144 189 Q160 208 176 189":"M146 192 Q160 203 174 192");
+  $("mouth").setAttribute("stroke",m==="happy"?"#ffd98a":"#8ff2d2");
+}
+function levelText(n){
+  if(n>=60)return"形影不离";if(n>=35)return"特别亲近";
+  if(n>=18)return"已经很熟啦";if(n>=7)return"慢慢熟悉中";return"刚刚认识";
+}
+function renderRobot(){
+  $("intimacyV").textContent=state.intimacy;
+  $("patsV").textContent=state.pats;
+  $("levelV").textContent=levelText(state.intimacy);
+  $("intimacyBar").style.width=Math.min(100,state.intimacy)+"%";
+}
+function hearts(n){
+  var stage=$("stage"),r=stage.getBoundingClientRect();
+  for(var i=0;i<n;i++){
+    var h=document.createElement("span");h.className="heart";
+    h.textContent=["💗","🧡","💛"][i%3];
+    h.style.left=(r.width/2-14+(Math.random()*110-55))+"px";
+    h.style.top=(r.height*0.34+Math.random()*24)+"px";
+    h.style.animationDelay=(i*0.13)+"s";
+    stage.appendChild(h);
+    (function(el){setTimeout(function(){el.remove()},2100)})(h);
+  }
+}
+var bodyG=$("bodyG"),tiltX=0,tiltY=0,targetTiltX=0,targetTiltY=0,nodT=0;
+function pat(){
+  if(busy)return;busy=true;
+  state.pats++;state.intimacy++;save();renderRobot();
+  setMood("sad");say("唔…头被摸到了，有一点点委屈。");
+  nodT=1;
+  setTimeout(function(){
+    setMood("happy");say("嘿嘿，其实很喜欢。再摸一下也可以哦。");hearts(5);
+    setTimeout(function(){setMood("normal");busy=false},1900);
+  },950);
+}
+$("btnPat").onclick=pat;
+$("stage").addEventListener("pointerdown",function(e){pat()});
+$("btnNod").onclick=function(){
+  if(busy)return;busy=true;nodT=2.2;
+  setMood("happy");say("嗯嗯，我听懂啦，点头同意。");hearts(3);
+  setTimeout(function(){setMood("normal");busy=false},1600);
+};
+$("btnChat").onclick=function(){
+  lineIdx=(lineIdx+1)%lines.length;say(lines[lineIdx]);
+};
+setInterval(function(){
+  if(mode==="robot"&&!busy){lineIdx=(lineIdx+1)%lines.length;say(lines[lineIdx])}
+},7000);
+/* 视线与转头跟随手指/鼠标 */
+function lookAt(clientX,clientY){
+  var r=$("robot").getBoundingClientRect();
+  var cx=r.left+r.width/2,cy=r.top+r.height*0.46;
+  var dx=clientX-cx,dy=clientY-cy;
+  var dist=Math.hypot(dx,dy)||1;
+  var near=Math.max(0,1-dist/(r.width*1.15)); /* 越靠近转得越多 */
+  var px=Math.max(-8,Math.min(8,dx/dist*8));
+  var py=Math.max(-6,Math.min(6,dy/dist*6));
+  ["pupilL","pupilR"].forEach(function(id,i){
+    var base=i===0?126:194;
+    $(id).setAttribute("cx",base+px);$(id).setAttribute("cy",158+py);
+  });
+  ["glintL","glintR"].forEach(function(id,i){
+    var base=i===0?121:189;
+    $(id).setAttribute("cx",base+px);$(id).setAttribute("cy",149+py);
+  });
+  targetTiltX=Math.max(-9,Math.min(9,dx/r.width*13))*(0.45+near*0.75);
+  targetTiltY=Math.max(-5,Math.min(7,dy/r.height*10))*(0.45+near*0.75);
+}
+document.addEventListener("pointermove",function(e){
+  if(mode==="robot")lookAt(e.clientX,e.clientY);
+},{passive:true});
+document.addEventListener("pointerdown",function(e){
+  if(mode==="robot")lookAt(e.clientX,e.clientY);
+},{passive:true});
+/* 眨眼 */
+(function blink(){
+  setTimeout(function(){
+    if(mood==="normal"){
+      ["eyeL","eyeR"].forEach(function(id){
+        var el=$(id),cy=id==="eyeL"?156:156;
+        el.setAttribute("transform","translate(0 "+cy+") scale(1 0.12) translate(0 "+(-cy)+")");
+      });
+      setTimeout(function(){
+        ["eyeL","eyeR"].forEach(function(id){$(id).removeAttribute("transform")});
+      },130);
+    }
+    blink();
+  },2300+Math.random()*2400);
+})();
+/* 身体动画：呼吸、转头、点头 */
+var t0=performance.now();
+(function animateRobot(now){
+  var t=(now-t0)/1000;
+  tiltX+=(targetTiltX-tiltX)*0.08;
+  tiltY+=(targetTiltY-tiltY)*0.08;
+  var breathe=Math.sin(t*1.8)*2.2;
+  var nod=0;
+  if(nodT>0){nodT-=0.016;nod=Math.abs(Math.sin((2.2-nodT)*7))*7}
+  bodyG.setAttribute("transform",
+    "translate("+(tiltX*1.4)+" "+(breathe+tiltY+nod)+") rotate("+tiltX+" 160 190)");
+  requestAnimationFrame(animateRobot);
+})(t0);
+renderRobot();
+
+/* ---------- 赛博养鱼 ---------- */
+var canvas=$("tank"),ctx=canvas.getContext("2d");
+var W=0,H=400,DPR=1;
+function resizeTank(){
+  var w=$("tankWrap").clientWidth||340;
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  W=w;H=400;
+  canvas.width=W*DPR;canvas.height=H*DPR;
+  canvas.style.height=H+"px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener("resize",function(){if(mode==="fish")resizeTank()});
+var fishColors=[
+  {body:"#ff9d76",fin:"#ffb59a",tail:"#ff7d5c"},
+  {body:"#ffd166",fin:"#ffe29a",tail:"#f4b942"},
+  {body:"#7fd1e8",fin:"#a8e2f2",tail:"#4fb3d9"},
+  {body:"#ffa4bc",fin:"#ffc2d1",tail:"#ff7d9c"},
+  {body:"#9be3b8",fin:"#c2f0d2",tail:"#5fc98d"}
+];
+var fishes=[],foods=[],bubbles=[],ripples=[];
+for(var i=0;i<5;i++){
+  fishes.push({x:60+Math.random()*240,y:90+Math.random()*240,
+    vx:(Math.random()<0.5?-1:1)*(0.45+Math.random()*0.4),vy:0,
+    size:15+Math.random()*6,phase:Math.random()*6.28,color:fishColors[i],target:null});
+}
+for(var b=0;b<16;b++)bubbles.push(newBubble(true));
+function newBubble(anywhere){
+  return{x:14+Math.random()*Math.max(60,W-28),
+    y:anywhere?Math.random()*H:H+8,r:2+Math.random()*4.5,
+    s:0.35+Math.random()*0.75,wob:Math.random()*6.28};
+}
+function renderFish(){
+  $("feedsV").textContent=state.feeds;
+  var lv=Math.floor(state.growth/10)+1;
+  $("growthV").textContent="Lv."+lv;
+  $("growthBar").style.width=((state.growth%10)*10)+"%";
+}
+function feedAt(x){
+  var n=6;
+  for(var i=0;i<n;i++){
+    foods.push({x:Math.max(14,Math.min(W-14,x+(Math.random()*56-28))),
+      y:14+Math.random()*16,vy:0.35+Math.random()*0.4,r:3.2+Math.random()*1.6});
+  }
+  ripples.push({x:x,y:18,r:6,a:0.75});
+  state.feeds++;save();renderFish();
+  $("fishBubble").textContent="开饭啦，小鱼们游过来了。";
+}
+$("btnFeed").onclick=function(){feedAt(W*(0.25+Math.random()*0.5))};
+$("btnBubble").onclick=function(){
+  for(var i=0;i<12;i++)bubbles.push(newBubble(false));
+  $("fishBubble").textContent="咕噜咕噜，泡泡飘上去了。";
+};
+$("tankWrap").addEventListener("pointerdown",function(e){
+  var r=canvas.getBoundingClientRect();
+  feedAt(e.clientX-r.left);
+});
+function drawFish(f,t){
+  var dir=f.vx>=0?1:-1;
+  var scale=1+Math.min(0.38,state.growth*0.004);
+  var s=f.size*scale;
+  var wag=Math.sin(t*7+f.phase)*0.35;
+  ctx.save();ctx.translate(f.x,f.y);ctx.scale(dir,1);
+  /* 尾巴 */
+  ctx.fillStyle=f.color.tail;
+  ctx.beginPath();
+  ctx.moveTo(-s*0.85,0);
+  ctx.lineTo(-s*1.55,-s*0.62+wag*s*0.4);
+  ctx.lineTo(-s*1.42,wag*s*0.55);
+  ctx.lineTo(-s*1.55,s*0.62+wag*s*0.4);
+  ctx.closePath();ctx.fill();
+  /* 身体 */
+  ctx.fillStyle=f.color.body;
+  ctx.beginPath();ctx.ellipse(0,0,s,s*0.66,0,0,6.29);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.45)";
+  ctx.beginPath();ctx.ellipse(s*0.12,s*0.24,s*0.62,s*0.34,0,0,6.29);ctx.fill();
+  /* 鱼鳍 */
+  ctx.fillStyle=f.color.fin;
+  ctx.beginPath();ctx.ellipse(-s*0.08,s*0.18,s*0.42,s*0.2,0.7+wag*0.4,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.ellipse(-s*0.18,-s*0.6,s*0.4,s*0.18,-0.5,0,6.29);ctx.fill();
+  /* 眼睛与腮红 */
+  ctx.fillStyle="#2b3a4a";
+  ctx.beginPath();ctx.arc(s*0.52,-s*0.14,s*0.11,0,6.29);ctx.fill();
+  ctx.fillStyle="#fff";
+  ctx.beginPath();ctx.arc(s*0.56,-s*0.19,s*0.04,0,6.29);ctx.fill();
+  ctx.fillStyle="rgba(255,140,165,.75)";
+  ctx.beginPath();ctx.ellipse(s*0.42,s*0.16,s*0.17,s*0.1,0,0,6.29);ctx.fill();
+  ctx.strokeStyle="#2b3a4a";ctx.lineWidth=1.6;ctx.lineCap="round";
+  ctx.beginPath();ctx.arc(s*0.78,s*0.06,s*0.13,0.4,2.2);ctx.stroke();
+  ctx.restore();
+}
+function drawTank(now){
+  requestAnimationFrame(drawTank);
+  if(mode!=="fish"||W===0)return;
+  var t=now/1000;
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#cdeef7");g.addColorStop(0.55,"#9fd9ec");g.addColorStop(1,"#6fbcd9");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  /* 水面光 */
+  ctx.fillStyle="rgba(255,255,255,.5)";
+  ctx.beginPath();ctx.ellipse(W/2,8,W*0.46,13,0,0,6.29);ctx.fill();
+  /* 沙底与小石头 */
+  ctx.fillStyle="#f6e3ba";
+  ctx.beginPath();ctx.moveTo(0,H);
+  for(var x=0;x<=W;x+=24)ctx.lineTo(x,H-26+Math.sin(x*0.05)*5);
+  ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#e8cf9e";
+  [[36,16],[120,11],[W-58,14],[W-130,10]].forEach(function(p){
+    ctx.beginPath();ctx.ellipse(p[0],H-16,p[1],p[1]*0.55,0,0,6.29);ctx.fill();
+  });
+  /* 水草 */
+  for(var wI=0;wI<7;wI++){
+    var bx=22+wI*(W-44)/6,sway=Math.sin(t*1.3+wI*1.7)*7;
+    ctx.strokeStyle=wI%2?"#4fb98a":"#63c795";ctx.lineWidth=6;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(bx,H-18);
+    ctx.quadraticCurveTo(bx+sway,H-64,bx+sway*1.7,H-(96+(wI%3)*26));ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(bx-1.5,H-22);
+    ctx.quadraticCurveTo(bx+sway-1.5,H-64,bx+sway*1.7-1.5,H-(92+(wI%3)*26));ctx.stroke();
+  }
+  /* 小纸盒房子（鱼缸里的小装饰） */
+  ctx.fillStyle="#f2bd7f";ctx.strokeStyle="#d98d4e";ctx.lineWidth=3;
+  var hx=W-86,hy=H-92;
+  ctx.beginPath();ctx.roundRect(hx,hy,58,66,9);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#33415e";
+  ctx.beginPath();ctx.roundRect(hx+13,hy+16,32,28,9);ctx.fill();
+  ctx.fillStyle="#8ff2d2";
+  ctx.beginPath();ctx.arc(hx+23,hy+29,3.4,0,6.29);ctx.arc(hx+35,hy+29,3.4,0,6.29);ctx.fill();
+  /* 涟漪 */
+  ripples=ripples.filter(function(r){return r.a>0.02});
+  ripples.forEach(function(r){
+    r.r+=1.5;r.a*=0.94;
+    ctx.strokeStyle="rgba(255,255,255,"+r.a+")";ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*0.3,0,0,6.29);ctx.stroke();
+  });
+  /* 鱼食 */
+  foods=foods.filter(function(f){return f.y<H-30});
+  foods.forEach(function(f){
+    f.y+=f.vy;f.x+=Math.sin(t*2+f.y*0.08)*0.25;
+    ctx.fillStyle="#c47b3a";
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.29);ctx.fill();
+    ctx.fillStyle="#e8a45c";
+    ctx.beginPath();ctx.arc(f.x-1,f.y-1,f.r*0.45,0,6.29);ctx.fill();
+  });
+  /* 鱼 */
+  fishes.forEach(function(f){
+    /* 找最近的鱼食 */
+    var best=null,bd=1e9;
+    foods.forEach(function(fd){
+      var d=(fd.x-f.x)*(fd.x-f.x)+(fd.y-f.y)*(fd.y-f.y);
+      if(d<bd){bd=d;best=fd}
+    });
+    if(best){
+      var dx=best.x-f.x,dy=best.y-f.y,d=Math.hypot(dx,dy)||1;
+      f.vx+=dx/d*0.055;f.vy+=dy/d*0.055;
+      if(d<f.size*0.95){
+        foods.splice(foods.indexOf(best),1);
+        state.growth++;save();renderFish();
+        for(var i=0;i<3;i++)bubbles.push({x:f.x,y:f.y-8,r:2+Math.random()*3,s:0.8,wob:Math.random()*6});
+        if(state.growth%10===0)
+          $("fishBubble").textContent="小鱼长大了一点，现在是 Lv."+(Math.floor(state.growth/10)+1)+" 啦。";
+      }
+    }else{
+      f.vy+=Math.sin(t*1.4+f.phase)*0.006;
+      if(Math.random()<0.004)f.vx*=-1;
+    }
+    var sp=Math.hypot(f.vx,f.vy),max=best?2.3:0.85;
+    if(sp>max){f.vx*=max/sp;f.vy*=max/sp}
+    if(!best&&Math.abs(f.vx)<0.35)f.vx+=(f.vx>=0?0.02:-0.02);
+    f.x+=f.vx;f.y+=f.vy+Math.sin(t*2.2+f.phase)*0.35;
+    var m=f.size*1.7;
+    if(f.x<m){f.x=m;f.vx=Math.abs(f.vx)}
+    if(f.x>W-m){f.x=W-m;f.vx=-Math.abs(f.vx)}
+    if(f.y<52){f.y=52;f.vy=Math.abs(f.vy)*0.6}
+    if(f.y>H-64){f.y=H-64;f.vy=-Math.abs(f.vy)*0.6}
+    drawFish(f,t);
+  });
+  /* 泡泡 */
+  bubbles.forEach(function(bb){
+    bb.y-=bb.s;bb.x+=Math.sin(t*2.4+bb.wob)*0.4;
+    if(bb.y<-10){var nb=newBubble(false);bb.x=nb.x;bb.y=nb.y;bb.r=nb.r;bb.s=nb.s}
+    ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(bb.x,bb.y,bb.r,0,6.29);ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.75)";
+    ctx.beginPath();ctx.arc(bb.x-bb.r*0.35,bb.y-bb.r*0.35,bb.r*0.28,0,6.29);ctx.fill();
+  });
+}
+renderFish();
+resizeTank();
+requestAnimationFrame(drawTank);
+
+/* ---------- 初始模式（支持 ?mode=fish） ---------- */
+if(/[?&]mode=fish/.test(location.search))setMode("fish");
+</script>
+</body>
+</html>
