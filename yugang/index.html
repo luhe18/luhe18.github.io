@@ -49,6 +49,15 @@
     border:none;border-radius:0;z-index:50}
   #tankCard:fullscreen{width:100%;height:100%;aspect-ratio:auto;border:none;border-radius:0}
   #tankCard.full #exitBtn,#tankCard:fullscreen #exitBtn{display:block}
+  #fsFeedBtn{
+    display:none;position:absolute;left:50%;transform:translateX(-50%);z-index:5;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 44px);
+    min-width:150px;min-height:56px;padding:12px 26px;border-radius:999px;cursor:pointer;
+    background:#eef7f6;border:1px solid #eef7f6;color:#000;font-size:17px;font-weight:700;letter-spacing:2px;
+    box-shadow:0 0 18px rgba(170,240,230,.30);
+  }
+  #fsFeedBtn:active{transform:translateX(-50%) scale(.96)}
+  #tankCard.full #fsFeedBtn,#tankCard:fullscreen #fsFeedBtn{display:block}
   #tankCard.full .tapHint,#tankCard:fullscreen .tapHint{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
 
   /* ---- controls ---- */
@@ -83,19 +92,20 @@
 <body>
 <div class="wrap">
   <h1>赛博鱼缸</h1>
-  <p class="sub">纯黑小缸 · 两条像素鱼 · 点一点喂它们</p>
+  <p class="sub">纯黑小缸 · 两条像素鱼 · 点一点撒饲料喂它们</p>
 
-  <div id="tankCard" class="size-medium" role="button" aria-label="鱼缸，点一下喂鱼">
+  <div id="tankCard" class="size-medium" role="button" aria-label="鱼缸，点一下撒饲料喂鱼">
     <canvas id="tank" width="320" height="160"></canvas>
     <div class="cardTag left">赛博鱼缸</div>
-    <div class="cardTag right" id="fedTag">已喂 ×0</div>
-    <div class="tapHint" id="tapHint">点 一 下 喂 鱼</div>
+    <div class="cardTag right" id="fedTag">已喂饲料 ×0</div>
+    <div class="tapHint" id="tapHint">点 一 下 撒 饲 料</div>
     <button id="exitBtn" type="button">退出 ✕</button>
+    <button id="fsFeedBtn" type="button">喂饲料</button>
   </div>
 
   <div class="controls">
     <div class="row">
-      <button class="bigBtn primary" id="feedBtn" type="button">喂 鱼</button>
+      <button class="bigBtn primary" id="feedBtn" type="button">喂饲料</button>
       <button class="bigBtn" id="fullBtn" type="button">全屏鱼缸</button>
     </div>
     <div class="segLabel">组件尺寸预览</div>
@@ -113,10 +123,10 @@
         <li>选「添加到主屏幕」或「添加到桌面」；</li>
         <li>之后桌面上会出现「赛博鱼缸」图标，点开就是鱼缸，还能全屏。</li>
       </ol>
-      <p class="note">小实话：网页版没法真的嵌进系统桌面当原生小组件（那需要装 App），添加到主屏幕是最接近的用法——图标在桌面上，点开即是鱼缸。喂食次数会存在这台手机的浏览器里，关掉重开还在。</p>
+      <p class="note">小实话：网页版没法真的嵌进系统桌面当原生小组件（那需要装 App），添加到主屏幕是最接近的用法——图标在桌面上，点开即是鱼缸。喂饲料的次数会存在这台手机的浏览器里，关掉重开还在。</p>
     </div>
   </div>
-  <p class="foot">点鱼缸任意处也能喂食</p>
+  <p class="foot">点鱼缸任意处也能撒饲料喂鱼</p>
 </div>
 
 <script>
@@ -131,7 +141,7 @@
   /* ---------- fed count ---------- */
   var fed=0;
   try{ fed=parseInt(localStorage.getItem('yugang-fed-count')||'0',10)||0; }catch(e){}
-  function showFed(){ fedTag.textContent='已喂 ×'+fed; }
+  function showFed(){ fedTag.textContent='已喂饲料 ×'+fed; }
   showFed();
 
   /* ---------- tank geometry ---------- */
@@ -174,17 +184,27 @@
             sp:7+Math.random()*9, ph:Math.random()*6.28};
   }
 
-  /* ---------- feeding ---------- */
-  var hintTimer=null;
-  function feed(atX){
-    var n=5+Math.floor(Math.random()*4);            // 5~8 pellets
-    var cx=(typeof atX==='number')?atX:W*(0.3+Math.random()*0.4);
+  /* ---------- feeding: sprinkle pellets from the feed bag ---------- */
+  var hintTimer=null, lastFeedAt=0, bagAnim=0;
+  function bagPos(){ return {x:W-27, y:36}; }       // bag hangs top-right, above the fish
+  function feed(){
+    var now=performance.now();
+    if(now-lastFeedAt<380) return;                  // tap cooldown: no double-count, still responsive
+    lastFeedAt=now;
+    bagAnim=0.7;                                    // bag tilts & shakes while sprinkling
+    var bag=bagPos(), mouthX=bag.x-11, mouthY=bag.y+13;
+    var room=Math.max(0,42-pellets.length);         // cap so rapid taps can't flood the tank
+    var n=Math.min(room,8+Math.floor(Math.random()*5));   // 8~12 pellets
     for(var i=0;i<n;i++){
+      var r=Math.random();
       pellets.push({
-        x:Math.max(6,Math.min(W-6,cx+(Math.random()-0.5)*46)),
-        y:-4-Math.random()*14,
-        s:Math.random()<0.4?3:2,                    // slight size variety
-        vy:9+Math.random()*6, ph:Math.random()*6.28,
+        x:mouthX+(Math.random()-0.5)*6,
+        y:mouthY+(Math.random()-0.5)*4,
+        s:r<0.25?4:(r<0.65?3:2),                   // slightly bigger, easy to see
+        vx:-(14+Math.random()*52),                  // tossed left out of the bag mouth
+        vy:1+Math.random()*4,
+        sink:9+Math.random()*6,                     // slow sinking speed it settles to
+        ph:Math.random()*6.28,
         rest:0
       });
     }
@@ -194,16 +214,16 @@
     clearTimeout(hintTimer);
     hintTimer=setTimeout(function(){ tapHint.style.opacity='1'; },6000);
   }
-  function feedFromEvent(e){
-    var r=card.getBoundingClientRect();
-    var px=(e.clientX-r.left)/r.width*W;
-    feed(px);
-  }
   card.addEventListener('pointerdown',function(e){
-    if(e.target.id==='exitBtn') return;
-    feedFromEvent(e);
+    if(e.target.id==='exitBtn'||e.target.id==='fsFeedBtn') return;
+    feed();
   });
-  document.getElementById('feedBtn').addEventListener('click',function(){ feed(); });
+  var feedBtn=document.getElementById('feedBtn');
+  feedBtn.addEventListener('pointerdown',function(e){ e.preventDefault(); feed(); });
+  feedBtn.addEventListener('click',function(){ feed(); });   // keyboard; cooldown stops double-count
+  var fsFeedBtn=document.getElementById('fsFeedBtn');
+  fsFeedBtn.addEventListener('pointerdown',function(e){ e.stopPropagation(); e.preventDefault(); feed(); });
+  fsFeedBtn.addEventListener('click',function(e){ e.stopPropagation(); feed(); });
 
   /* ---------- size switch ---------- */
   var seg=document.getElementById('sizeSeg');
@@ -327,6 +347,31 @@
     ctx.globalAlpha=1;
   }
 
+  function drawFeedBag(t){
+    var bag=bagPos();
+    var decay=bagAnim>0?Math.min(1,bagAnim/0.7):0;
+    var tilt=decay*(-0.34+Math.sin(t*42)*0.07);     // lean + shake while sprinkling
+    ctx.save();
+    ctx.translate(bag.x,bag.y+Math.sin(t*1.6)*0.8);
+    ctx.rotate(tilt);
+    // faint cyan halo
+    ctx.globalAlpha=0.55;
+    line(-8,-5,-10,13,GLOW); line(8,-5,10,13,GLOW); line(-10,13,10,13,GLOW);
+    ctx.globalAlpha=1;
+    // folded, sealed top with zigzag
+    line(-7,-14,7,-14,WHITE); line(-7,-14,-7,-7,WHITE); line(7,-14,7,-7,WHITE);
+    for(var zx=-7;zx<7;zx+=2) line(zx,-11,zx+1,-9,DIM);
+    line(-7,-7,7,-7,WHITE);
+    // bag body: gentle trapezoid, rounded bottom corners
+    line(-7,-7,-10,11,WHITE); line(7,-7,10,11,WHITE);
+    line(-10,11,-8,14,WHITE); line(10,11,8,14,WHITE); line(-8,14,8,14,WHITE);
+    // label: little fish-in-circle + pellet dots
+    ellipseOutline(0,3,5,4.4,DIM);
+    px(1,2,1,1,WHITE); px(-2,3,1,1,WHITE); px(-3,2,1,1,DIM); px(-3,4,1,1,DIM);
+    px(-4,10,2,2,WHITE); px(1,11,2,2,WHITE); px(5,9,1,1,DIM);
+    ctx.restore();
+  }
+
   function drawScene(t){
     ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
     // faint water surface dashes
@@ -359,6 +404,7 @@
     pellets.forEach(function(p){ px(p.x,p.y,p.s,p.s,WHITE); });
     // fish (small one behind)
     drawFish(fishes[1],t); drawFish(fishes[0],t);
+    drawFeedBag(t);
     // hearts
     hearts.forEach(function(h){ drawHeart(h.x,h.y,h.life); });
   }
@@ -417,9 +463,17 @@
     // pellets sink slowly, drift, rest on floor then fade away
     for(var i=pellets.length-1;i>=0;i--){
       var p=pellets[i];
-      if(p.y<H-6){ p.y+=p.vy*dt; p.x+=Math.sin(t*2+p.ph)*4*dt; }
+      if(p.y<H-6){
+        p.vy+=(p.sink-p.vy)*Math.min(1,dt*1.6);
+        p.y+=p.vy*dt;
+        p.x+=p.vx*dt+Math.sin(t*2+p.ph)*4*dt;
+        p.vx*=Math.max(0,1-1.9*dt);
+        if(p.x<4){p.x=4;p.vx=Math.abs(p.vx)*0.4;}
+        if(p.x>W-4){p.x=W-4;p.vx=-Math.abs(p.vx)*0.4;}
+      }
       else { p.rest+=dt; if(p.rest>7) pellets.splice(i,1); }
     }
+    if(bagAnim>0) bagAnim-=dt;
     var claimed=[]; fishes.forEach(function(f){ step(f,dt,t,claimed); });
     bubbles.forEach(function(b,i){
       b.y-=b.sp*dt;
