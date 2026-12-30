@@ -25,7 +25,8 @@
   /* ---- widget card ---- */
   #tankCard{
     position:relative;margin:0 auto;background:#062033;border:1px solid #1d4a5f;border-radius:28px;
-    overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
+    -webkit-touch-callout:none;
     box-shadow:0 0 0 1px rgba(140,230,220,.08),0 10px 34px rgba(64,180,200,.16),0 18px 44px rgba(0,0,0,.65);
     transition:width .35s ease;
   }
@@ -92,13 +93,13 @@
 <body>
 <div class="wrap">
   <h1>赛博鱼缸</h1>
-  <p class="sub">深海小缸 · 两条彩色像素鱼 · 点一点撒饲料喂它们</p>
+  <p class="sub">深海小缸 · 两条彩色像素鱼 · 拖饲料袋到处撒</p>
 
-  <div id="tankCard" class="size-medium" role="button" aria-label="鱼缸，点一下撒饲料喂鱼">
+  <div id="tankCard" class="size-medium" role="button" aria-label="鱼缸，拖动饲料袋到处撒饲料，点一下也能喂">
     <canvas id="tank" width="320" height="160"></canvas>
     <div class="cardTag left">赛博鱼缸</div>
     <div class="cardTag right" id="fedTag">已喂饲料 ×0</div>
-    <div class="tapHint" id="tapHint">点 一 下 撒 饲 料</div>
+    <div class="tapHint" id="tapHint">拖饲料袋到处撒 · 点一下也能喂</div>
     <button id="exitBtn" type="button">退出 ✕</button>
     <button id="fsFeedBtn" type="button">喂饲料</button>
   </div>
@@ -126,7 +127,7 @@
       <p class="note">小实话：网页版没法真的嵌进系统桌面当原生小组件（那需要装 App），添加到主屏幕是最接近的用法——图标在桌面上，点开即是鱼缸。喂饲料的次数会存在这台手机的浏览器里，关掉重开还在。</p>
     </div>
   </div>
-  <p class="foot">点鱼缸任意处也能撒饲料喂鱼</p>
+  <p class="foot">按住饲料袋拖动撒饲料 · 点鱼缸任意处也能喂</p>
 </div>
 
 <script>
@@ -154,6 +155,10 @@
     ctx.imageSmoothingEnabled=false;
     fishes.forEach(function(f){ f.x*=w/ow; f.y*=h/oh; f.tx*=w/ow; f.ty*=h/oh; });
     pellets.forEach(function(p){ p.x*=w/ow; p.y*=h/oh; });
+    if(typeof bag!=='undefined'&&bag){
+      bag.x=Math.max(16,Math.min(w-16,bag.x*w/ow));
+      bag.y=Math.max(22,Math.min(h-20,bag.y*h/oh));
+    }
     layoutWeeds();
   }
 
@@ -187,41 +192,110 @@
             sp:7+Math.random()*9, ph:Math.random()*6.28};
   }
 
-  /* ---------- feeding: sprinkle pellets from the feed bag ---------- */
+  /* ---------- feeding: draggable feed bag, sprinkle wherever it goes ---------- */
   var hintTimer=null, lastFeedAt=0, bagAnim=0;
-  function bagPos(){ return {x:W-27, y:36}; }       // bag hangs top-right, above the fish
-  function feed(){
-    var now=performance.now();
-    if(now-lastFeedAt<380) return;                  // tap cooldown: no double-count, still responsive
-    lastFeedAt=now;
-    bagAnim=0.7;                                    // bag tilts & shakes while sprinkling
-    var bag=bagPos(), mouthX=bag.x-11, mouthY=bag.y+13;
-    var room=Math.max(0,42-pellets.length);         // cap so rapid taps can't flood the tank
-    var n=Math.min(room,8+Math.floor(Math.random()*5));   // 8~12 pellets
-    for(var i=0;i<n;i++){
-      var r=Math.random();
-      pellets.push({
-        x:mouthX+(Math.random()-0.5)*6,
-        y:mouthY+(Math.random()-0.5)*4,
-        s:r<0.25?4:(r<0.65?3:2),                   // slightly bigger, easy to see
-        c:Math.random()<0.6?'#ffd166':'#ffb84d',   // warm yellow feed pellets
-        vx:-(14+Math.random()*52),                  // tossed left out of the bag mouth
-        vy:1+Math.random()*4,
-        sink:9+Math.random()*6,                     // slow sinking speed it settles to
-        ph:Math.random()*6.28,
-        rest:0
-      });
-    }
-    fed++; showFed();
-    try{ localStorage.setItem('yugang-fed-count',String(fed)); }catch(e){}
+  var bag={x:W-27, y:36, vx:0, tilt:0};             // starts top-right, then stays where dropped
+  function bagPos(){ return bag; }
+  function bagMouth(){
+    return {x:bag.x-14*Math.sin(bag.tilt), y:bag.y+14*Math.cos(bag.tilt)};
+  }
+  function hideHint(){
     tapHint.style.opacity='0';
     clearTimeout(hintTimer);
     hintTimer=setTimeout(function(){ tapHint.style.opacity='1'; },6000);
   }
+  function countFeed(){
+    fed++; showFed();
+    try{ localStorage.setItem('yugang-fed-count',String(fed)); }catch(e){}
+    hideHint();
+  }
+  function spawnPellet(vx,vy){
+    if(pellets.length>=60) return false;            // cap so long drags can't flood the tank
+    var m=bagMouth(), r=Math.random();
+    pellets.push({
+      x:m.x+(Math.random()-0.5)*7,
+      y:m.y+(Math.random()-0.5)*4,
+      s:r<0.25?4:(r<0.65?3:2),                     // slightly bigger, easy to see
+      c:Math.random()<0.6?'#ffd166':'#ffb84d',     // warm yellow feed pellets
+      vx:vx, vy:vy,
+      sink:9+Math.random()*6,                       // slow sinking speed it settles to
+      ph:Math.random()*6.28,
+      rest:0
+    });
+    return true;
+  }
+  function feed(){                                  // one burst from wherever the bag is now
+    var now=performance.now();
+    if(now-lastFeedAt<380) return;                  // tap cooldown: no double-count, still responsive
+    lastFeedAt=now;
+    bagAnim=0.7;                                    // bag tilts & shakes while sprinkling
+    var n=8+Math.floor(Math.random()*5), made=0;    // 8~12 pellets
+    for(var i=0;i<n;i++){
+      var dir=bag.x>W/2?-1:1;
+      if(spawnPellet(dir*(6+Math.random()*38)+(Math.random()-0.5)*18,1+Math.random()*5)) made++;
+    }
+    if(made>0) countFeed();
+  }
+
+  /* drag the bag around, sprinkling as it moves; one drag counts once */
+  var drag=null;                                    // {id,dx,dy,moved,counted,acc,dist,px,py,pt}
+  function toGrid(e){
+    var r=cv.getBoundingClientRect();
+    return {x:(e.clientX-r.left)/Math.max(1,r.width)*W,
+            y:(e.clientY-r.top)/Math.max(1,r.height)*H};
+  }
+  function nearBag(p){
+    var dx=p.x-bag.x, dy=p.y-bag.y;
+    return (dx*dx)/(36*36)+(dy*dy)/(36*36)<=1;      // generous grab ring, easy on a phone
+  }
+  function dragSprinkle(n){
+    var made=0;
+    for(var i=0;i<n;i++){
+      if(spawnPellet(bag.vx*0.35+(Math.random()-0.5)*18,5+Math.random()*7)) made++;
+    }
+    if(made>0&&drag&&!drag.counted){ drag.counted=true; countFeed(); }
+    return made;
+  }
   card.addEventListener('pointerdown',function(e){
     if(e.target.id==='exitBtn'||e.target.id==='fsFeedBtn') return;
-    feed();
+    var p=toGrid(e);
+    if(nearBag(p)){
+      drag={id:e.pointerId,dx:bag.x-p.x,dy:bag.y-p.y,moved:false,counted:false,
+            acc:0,dist:0,px:p.x,py:p.y,pt:performance.now()};
+      bag.vx=0;
+      card.style.cursor='grabbing';
+      if(e.preventDefault) e.preventDefault();
+      try{ card.setPointerCapture(e.pointerId); }catch(err){}
+    }else{
+      feed();                                       // plain tap anywhere else still feeds
+    }
   });
+  card.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id) return;
+    if(e.preventDefault) e.preventDefault();        // no page scroll / pull-refresh while dragging
+    var p=toGrid(e), now=performance.now();
+    var nx=Math.max(16,Math.min(W-16,p.x+drag.dx));
+    var ny=Math.max(22,Math.min(H-20,p.y+drag.dy));
+    var stepX=nx-bag.x, stepY=ny-bag.y;
+    var dt=Math.max(1,now-drag.pt)/1000;
+    bag.vx=bag.vx*0.55+(stepX/dt)*0.45;             // smoothed velocity -> tilt + pellet throw
+    bag.x=nx; bag.y=ny;
+    drag.dist+=Math.hypot(stepX,stepY);
+    if(drag.dist>5) drag.moved=true;
+    while(drag.dist>=30){ drag.dist-=30; dragSprinkle(1); }  // faster drag, more feed
+    drag.px=p.x; drag.py=p.y; drag.pt=now;
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id) return;
+    var wasTap=!drag.moved&&!drag.counted;
+    drag=null;
+    card.style.cursor='grab';
+    try{ card.releasePointerCapture(e.pointerId); }catch(err){}
+    if(wasTap) feed();                              // tapped the bag itself: one burst
+    // otherwise: bag stays where it was dropped, no bounce back, no extra count
+  }
+  card.addEventListener('pointerup',endDrag);
+  card.addEventListener('pointercancel',endDrag);
   var feedBtn=document.getElementById('feedBtn');
   feedBtn.addEventListener('pointerdown',function(e){ e.preventDefault(); feed(); });
   feedBtn.addEventListener('click',function(){ feed(); });   // keyboard; cooldown stops double-count
@@ -352,12 +426,16 @@
   }
 
   function drawFeedBag(t){
-    var bag=bagPos();
-    var decay=bagAnim>0?Math.min(1,bagAnim/0.7):0;
-    var tilt=decay*(-0.34+Math.sin(t*42)*0.07);     // lean + shake while sprinkling
     ctx.save();
-    ctx.translate(bag.x,bag.y+Math.sin(t*1.6)*0.8);
-    ctx.rotate(tilt);
+    var bob=drag?0:Math.sin(t*1.6)*0.8;             // gentle float when left alone
+    var sway=drag?0:Math.sin(t*0.9)*0.6;
+    ctx.translate(bag.x+sway,bag.y+bob);
+    ctx.rotate(bag.tilt);                           // smoothed in frame(): drag lean / burst shake
+    if(drag){                                       // soft ring so it reads as "held"
+      ctx.globalAlpha=0.35;
+      ellipseOutline(0,0,17,17,'#ffd166');
+      ctx.globalAlpha=1;
+    }
     var CREAM='#f5e6c8', ORANGE='#ff9f43';
     // soft warm halo + translucent cream fill
     ctx.globalAlpha=0.5;
@@ -485,6 +563,20 @@
       else { p.rest+=dt; if(p.rest>7) pellets.splice(i,1); }
     }
     if(bagAnim>0) bagAnim-=dt;
+    /* bag tilt: lean with drag direction, shake on burst, idle sway */
+    var tiltTarget;
+    if(drag){
+      if(now-drag.pt>90) bag.vx*=Math.max(0,1-6*dt);   // finger held still: settle upright
+      tiltTarget=Math.max(-0.5,Math.min(0.5,bag.vx*0.0028))+Math.sin(t*30)*0.045;
+      drag.acc+=dt;                                     // sprinkle while held, ~every 120ms
+      while(drag.acc>=0.12){ drag.acc-=0.12; dragSprinkle(1+(Math.random()<0.5?1:0)); }
+    }else if(bagAnim>0){
+      var decay=Math.min(1,bagAnim/0.7);
+      tiltTarget=decay*(-0.34+Math.sin(t*42)*0.07);
+    }else{
+      tiltTarget=Math.sin(t*1.6)*0.05;
+    }
+    bag.tilt+=(tiltTarget-bag.tilt)*Math.min(1,dt*10);
     var claimed=[]; fishes.forEach(function(f){ step(f,dt,t,claimed); });
     bubbles.forEach(function(b,i){
       b.y-=b.sp*dt;
@@ -501,7 +593,8 @@
 
   /* test hooks (harmless, used for automated checks) */
   window.__yugang={feed:feed,state:function(){
-    return {fed:fed,pellets:pellets.length,W:W,H:H,
+    return {fed:fed,pellets:pellets.length,W:W,H:H,dragging:!!drag,
+            bag:{x:Math.round(bag.x),y:Math.round(bag.y),tilt:+bag.tilt.toFixed(3)},
             fish:fishes.map(function(f){return{x:Math.round(f.x),y:Math.round(f.y),dir:f.dir};})};
   }};
 })();
