@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>赛博鱼缸</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="赛博鱼缸">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='black'/%3E%3Cg fill='none' stroke='white' stroke-width='3'%3E%3Cellipse cx='36' cy='32' rx='17' ry='11'/%3E%3Cpath d='M20 32 L8 21 L11 32 L8 43 Z'/%3E%3C/g%3E%3Ccircle cx='44' cy='29' r='2.6' fill='white'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='black'/%3E%3Cg fill='none' stroke='white' stroke-width='3'%3E%3Cellipse cx='36' cy='32' rx='17' ry='11'/%3E%3Cpath d='M20 32 L8 21 L11 32 L8 43 Z'/%3E%3C/g%3E%3Ccircle cx='44' cy='29' r='2.6' fill='white'/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:#000;color:#f2f7f7;min-height:100dvh;
+    padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 22px);
+  }
+  .wrap{max-width:520px;margin:0 auto;text-align:center}
+  h1{font-size:24px;margin:0;letter-spacing:4px;font-weight:600}
+  .sub{margin:7px 0 18px;font-size:13px;color:#8fa3a3;letter-spacing:1px}
+
+  /* ---- widget card ---- */
+  #tankCard{
+    position:relative;margin:0 auto;background:#000;border:1px solid #1d2b2b;border-radius:28px;
+    overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    box-shadow:0 0 0 1px rgba(140,230,220,.05),0 10px 34px rgba(90,200,190,.10),0 18px 44px rgba(0,0,0,.8);
+    transition:width .35s ease;
+  }
+  #tankCard.size-small {width:min(64vw,250px);aspect-ratio:1/1}
+  #tankCard.size-medium{width:min(94vw,460px);aspect-ratio:2/1}
+  #tankCard.size-large {width:min(94vw,420px);aspect-ratio:1/1}
+  #tank{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+  .cardTag{position:absolute;top:10px;font-size:11px;letter-spacing:2px;color:rgba(220,245,242,.55);
+    pointer-events:none;text-shadow:0 0 6px rgba(120,220,210,.5)}
+  .cardTag.left{left:14px}
+  .cardTag.right{right:14px;letter-spacing:1px}
+  .tapHint{position:absolute;left:0;right:0;bottom:9px;font-size:11px;letter-spacing:2px;
+    color:rgba(220,245,242,.38);pointer-events:none;transition:opacity .6s}
+  #exitBtn{
+    display:none;position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:5;
+    min-width:76px;min-height:44px;padding:10px 16px;border-radius:999px;cursor:pointer;
+    background:rgba(0,0,0,.55);border:1px solid rgba(220,245,242,.5);color:#eef7f6;font-size:15px;
+  }
+  /* fullscreen (real FS or fixed fallback) */
+  #tankCard.full{position:fixed;inset:0;width:100vw;height:100dvh;aspect-ratio:auto;
+    border:none;border-radius:0;z-index:50}
+  #tankCard:fullscreen{width:100%;height:100%;aspect-ratio:auto;border:none;border-radius:0}
+  #tankCard.full #exitBtn,#tankCard:fullscreen #exitBtn{display:block}
+  #tankCard.full .tapHint,#tankCard:fullscreen .tapHint{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+
+  /* ---- controls ---- */
+  .controls{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+  .row{display:flex;gap:12px}
+  button{font-family:inherit}
+  .bigBtn{
+    flex:1;min-height:56px;border-radius:18px;font-size:17px;letter-spacing:2px;cursor:pointer;
+    background:#0b1414;border:1px solid #2a3f3f;color:#eef7f6;transition:transform .08s,background .15s;
+  }
+  .bigBtn:active{transform:scale(.97);background:#122222}
+  .bigBtn.primary{background:#eef7f6;color:#000;border-color:#eef7f6;font-weight:700;
+    box-shadow:0 0 18px rgba(170,240,230,.25)}
+  .seg{display:flex;background:#0b1414;border:1px solid #2a3f3f;border-radius:18px;padding:4px;gap:4px}
+  .seg button{
+    flex:1;min-height:48px;border:none;border-radius:14px;background:transparent;color:#9db8b8;
+    font-size:15px;letter-spacing:1px;cursor:pointer;
+  }
+  .seg button.on{background:#eef7f6;color:#000;font-weight:700}
+  .segLabel{font-size:12px;color:#71898a;letter-spacing:2px;text-align:left;margin:2px 2px -4px}
+  #howto{
+    display:none;text-align:left;background:#070d0d;border:1px solid #223535;border-radius:18px;
+    padding:16px 18px;font-size:14.5px;line-height:1.75;color:#cfe0df;
+  }
+  #howto.open{display:block}
+  #howto b{color:#fff}
+  #howto ol{margin:6px 0;padding-left:22px}
+  #howto .note{color:#8fa3a3;font-size:13px}
+  .foot{margin-top:18px;font-size:12px;color:#54696a;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>赛博鱼缸</h1>
+  <p class="sub">纯黑小缸 · 两条像素鱼 · 点一点喂它们</p>
+
+  <div id="tankCard" class="size-medium" role="button" aria-label="鱼缸，点一下喂鱼">
+    <canvas id="tank" width="320" height="160"></canvas>
+    <div class="cardTag left">赛博鱼缸</div>
+    <div class="cardTag right" id="fedTag">已喂 ×0</div>
+    <div class="tapHint" id="tapHint">点 一 下 喂 鱼</div>
+    <button id="exitBtn" type="button">退出 ✕</button>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <button class="bigBtn primary" id="feedBtn" type="button">喂 鱼</button>
+      <button class="bigBtn" id="fullBtn" type="button">全屏鱼缸</button>
+    </div>
+    <div class="segLabel">组件尺寸预览</div>
+    <div class="seg" id="sizeSeg">
+      <button type="button" data-size="small">小 2×2</button>
+      <button type="button" data-size="medium" class="on">中 4×2</button>
+      <button type="button" data-size="large">大 4×4</button>
+    </div>
+    <button class="bigBtn" id="howtoBtn" type="button">添加到桌面</button>
+    <div id="howto">
+      <b>把鱼缸放到手机桌面：</b>
+      <ol>
+        <li>用手机浏览器打开这个链接；</li>
+        <li>点浏览器菜单（⋮ 或分享按钮）；</li>
+        <li>选「添加到主屏幕」或「添加到桌面」；</li>
+        <li>之后桌面上会出现「赛博鱼缸」图标，点开就是鱼缸，还能全屏。</li>
+      </ol>
+      <p class="note">小实话：网页版没法真的嵌进系统桌面当原生小组件（那需要装 App），添加到主屏幕是最接近的用法——图标在桌面上，点开即是鱼缸。喂食次数会存在这台手机的浏览器里，关掉重开还在。</p>
+    </div>
+  </div>
+  <p class="foot">点鱼缸任意处也能喂食</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var card=document.getElementById('tankCard'),
+      cv=document.getElementById('tank'),
+      ctx=cv.getContext('2d'),
+      fedTag=document.getElementById('fedTag'),
+      tapHint=document.getElementById('tapHint');
+
+  /* ---------- fed count ---------- */
+  var fed=0;
+  try{ fed=parseInt(localStorage.getItem('yugang-fed-count')||'0',10)||0; }catch(e){}
+  function showFed(){ fedTag.textContent='已喂 ×'+fed; }
+  showFed();
+
+  /* ---------- tank geometry ---------- */
+  var W=320,H=160;               // virtual pixel grid
+  var SIZES={small:[200,200],medium:[320,160],large:[300,300]};
+  var curSize='medium', isFull=false;
+
+  function setGrid(w,h){
+    var ow=W,oh=H; W=w; H=h; cv.width=w; cv.height=h;
+    ctx.imageSmoothingEnabled=false;
+    fishes.forEach(function(f){ f.x*=w/ow; f.y*=h/oh; f.tx*=w/ow; f.ty*=h/oh; });
+    pellets.forEach(function(p){ p.x*=w/ow; p.y*=h/oh; });
+    layoutWeeds();
+  }
+
+  /* ---------- creatures ---------- */
+  function makeFish(x,y,scale,speed){
+    return {x:x,y:y,vx:0,vy:0,dir:1,scale:scale,speed:speed,
+            tx:x,ty:y,wait:Math.random()*2,phase:Math.random()*6.28,
+            mouth:0, target:null};
+  }
+  var fishes=[ makeFish(110,70,1.0,26), makeFish(225,105,0.62,34) ];
+  var pellets=[], hearts=[], bubbles=[];
+  var weeds=[];
+  function layoutWeeds(){
+    weeds=[];
+    var n=Math.max(4,Math.round(W/52));
+    for(var i=0;i<n;i++){
+      weeds.push({x:(i+0.5)*(W/n)+(Math.sin(i*7.3)*8),
+                  h:H*(0.16+0.10*Math.abs(Math.sin(i*3.1+1))),
+                  ph:i*1.7, lean:(i%2?1:-1)});
+    }
+  }
+  layoutWeeds();
+  for(var i=0;i<7;i++) bubbles.push(newBubble(true));
+  function newBubble(anywhere){
+    return {x:8+Math.random()*(W-16),
+            y:anywhere?Math.random()*H:H-4,
+            r:2+Math.random()*2,
+            sp:7+Math.random()*9, ph:Math.random()*6.28};
+  }
+
+  /* ---------- feeding ---------- */
+  var hintTimer=null;
+  function feed(atX){
+    var n=5+Math.floor(Math.random()*4);            // 5~8 pellets
+    var cx=(typeof atX==='number')?atX:W*(0.3+Math.random()*0.4);
+    for(var i=0;i<n;i++){
+      pellets.push({
+        x:Math.max(6,Math.min(W-6,cx+(Math.random()-0.5)*46)),
+        y:-4-Math.random()*14,
+        s:Math.random()<0.4?3:2,                    // slight size variety
+        vy:9+Math.random()*6, ph:Math.random()*6.28,
+        rest:0
+      });
+    }
+    fed++; showFed();
+    try{ localStorage.setItem('yugang-fed-count',String(fed)); }catch(e){}
+    tapHint.style.opacity='0';
+    clearTimeout(hintTimer);
+    hintTimer=setTimeout(function(){ tapHint.style.opacity='1'; },6000);
+  }
+  function feedFromEvent(e){
+    var r=card.getBoundingClientRect();
+    var px=(e.clientX-r.left)/r.width*W;
+    feed(px);
+  }
+  card.addEventListener('pointerdown',function(e){
+    if(e.target.id==='exitBtn') return;
+    feedFromEvent(e);
+  });
+  document.getElementById('feedBtn').addEventListener('click',function(){ feed(); });
+
+  /* ---------- size switch ---------- */
+  var seg=document.getElementById('sizeSeg');
+  seg.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    curSize=b.getAttribute('data-size');
+    seg.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); });
+    card.className=card.className.replace(/size-\w+/,'size-'+curSize);
+    if(!isFull) setGrid(SIZES[curSize][0],SIZES[curSize][1]);
+  });
+
+  /* ---------- fullscreen ---------- */
+  var exitBtn=document.getElementById('exitBtn');
+  function fullGrid(){
+    var a=window.innerWidth/Math.max(1,window.innerHeight);
+    var w=Math.round(Math.max(200,Math.min(420,300*a))), h=Math.round(w/a);
+    setGrid(w,Math.max(160,Math.min(520,h)));
+  }
+  function enterFull(){
+    isFull=true; card.classList.add('full');
+    if(card.requestFullscreen){ card.requestFullscreen().catch(function(){}); }
+    fullGrid();
+  }
+  function exitFull(){
+    isFull=false; card.classList.remove('full');
+    if(document.fullscreenElement) document.exitFullscreen().catch(function(){});
+    setGrid(SIZES[curSize][0],SIZES[curSize][1]);
+  }
+  document.getElementById('fullBtn').addEventListener('click',enterFull);
+  exitBtn.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
+  exitBtn.addEventListener('click',function(e){ e.stopPropagation(); exitFull(); });
+  document.addEventListener('fullscreenchange',function(){
+    if(!document.fullscreenElement && isFull && !card.classList.contains('full')) exitFull();
+    if(document.fullscreenElement) fullGrid();
+  });
+  window.addEventListener('resize',function(){ if(isFull) fullGrid(); });
+
+  /* ---------- howto ---------- */
+  var howto=document.getElementById('howto');
+  document.getElementById('howtoBtn').addEventListener('click',function(){
+    howto.classList.toggle('open');
+    if(howto.classList.contains('open')) howto.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+
+  /* ---------- pixel helpers ---------- */
+  function px(x,y,w,h,color){
+    ctx.fillStyle=color||'#fff';
+    ctx.fillRect(Math.round(x),Math.round(y),w||1,h||1);
+  }
+  function line(x0,y0,x1,y1,color){
+    var steps=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);
+    for(var i=0;i<=steps;i++)
+      px(x0+(x1-x0)*i/steps, y0+(y1-y0)*i/steps,1,1,color);
+  }
+  function ellipseOutline(cx,cy,rx,ry,color){
+    var steps=Math.max(24,Math.round((rx+ry)*4));
+    for(var i=0;i<steps;i++){
+      var a=i/steps*Math.PI*2;
+      px(cx+Math.cos(a)*rx, cy+Math.sin(a)*ry,1,1,color);
+    }
+  }
+  function arc(cx,cy,r,a0,a1,color){
+    var steps=Math.max(8,Math.round(r*3));
+    for(var i=0;i<=steps;i++){
+      var a=a0+(a1-a0)*i/steps;
+      px(cx+Math.cos(a)*r, cy+Math.sin(a)*r,1,1,color);
+    }
+  }
+
+  var WHITE='#ffffff', GLOW='rgba(150,235,225,0.16)', DIM='rgba(255,255,255,0.75)';
+
+  function drawFish(f,t){
+    var s=f.scale, d=f.dir;
+    var wag=Math.sin(t*7+f.phase)*(f.target?1.6:1.1);
+    var rx=19*s, ry=10*s;
+    var cx=f.x, cy=f.y+Math.sin(t*2+f.phase)*1.2;
+    // faint cyan halo (OLED / prism feel), drawn first, offset copies
+    ctx.globalAlpha=0.5;
+    ellipseOutline(cx,cy-1,rx,ry,GLOW);
+    ellipseOutline(cx,cy+1,rx,ry,GLOW);
+    ctx.globalAlpha=1;
+    // tail: forked triangle at the back, wagging
+    var bx=cx-d*(rx-1), tipX=cx-d*(rx+11*s), tipY=cy+wag*2.2*s;
+    line(bx,cy-3*s,tipX,tipY-8*s,WHITE);
+    line(bx,cy+3*s,tipX,tipY+8*s,WHITE);
+    line(tipX,tipY-8*s,cx-d*(rx+6*s),tipY,WHITE);
+    line(tipX,tipY+8*s,cx-d*(rx+6*s),tipY,WHITE);
+    // body
+    ellipseOutline(cx,cy,rx,ry,WHITE);
+    // top fin
+    arc(cx-d*2*s,cy-ry+3*s,5.5*s,Math.PI*1.05,Math.PI*1.8,WHITE);
+    // side fin, gentle flap
+    var flap=Math.sin(t*5+f.phase)*2*s;
+    line(cx-d*1*s,cy+2*s,cx-d*7*s,cy+6*s+flap,DIM);
+    line(cx-d*7*s,cy+6*s+flap,cx+d*3*s,cy+5*s,DIM);
+    // gill curve: vertical arc bulging toward the tail
+    for(var gy=-7*s;gy<=7*s;gy+=1){
+      var gt=gy/(7*s);
+      px(cx+d*(9.5*s-2.6*s*(1-gt*gt)),cy+gy,1,1,WHITE);
+    }
+    // eye: solid dot + tiny highlight gap
+    var ex=Math.round(cx+d*12*s), ey=Math.round(cy-2.5*s), er=s>0.8?2:1;
+    for(var yy=-er;yy<=er;yy++)for(var xx=-er;xx<=er;xx++)
+      if(xx*xx+yy*yy<=er*er+0.5) px(ex+xx,ey+yy,1,1,WHITE);
+    // mouth: small arc, opens when eating
+    var mx=cx+d*(rx-1.5), open=f.mouth>0?2.4*s:1.1*s;
+    line(mx,cy+1*s,mx-d*3*s,cy+1*s-open,WHITE);
+    line(mx,cy+1*s,mx-d*3*s,cy+1*s+open,WHITE);
+    // cheek dot (cute, minimal)
+    px(cx+d*9*s,cy+3.5*s,1,1,DIM);
+    if(s>0.8) px(cx+d*9*s+(d>0?1:-1),cy+3.5*s,1,1,DIM);
+    f._mouthX=mx; f._mouthY=cy+1*s;
+  }
+
+  var HEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
+  function drawHeart(x,y,a){
+    ctx.globalAlpha=Math.max(0,Math.min(1,a));
+    for(var r=0;r<HEART.length;r++)
+      for(var c=0;c<HEART[r].length;c++)
+        if(HEART[r][c]==='X') px(x+c-3,y+r,1,1,'#dffcf6');
+    ctx.globalAlpha=1;
+  }
+
+  function drawScene(t){
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+    // faint water surface dashes
+    for(var x=4;x<W-4;x+=14){
+      var yy=5+Math.round(Math.sin(t*1.4+x*0.09)*1);
+      px(x,yy,6,1,'rgba(255,255,255,0.20)');
+    }
+    // seaweed: wavy vertical strands
+    weeds.forEach(function(wd){
+      for(var strand=0;strand<2;strand++){
+        var steps=Math.round(wd.h*(strand?0.72:1));
+        var ox=strand?4*wd.lean:0;
+        for(var i=0;i<steps;i++){
+          var yy=H-3-i;
+          var xx=wd.x+ox+Math.sin(i*0.16+t*1.6+wd.ph+strand*1.3)*3.4*wd.lean*(i/steps);
+          px(xx,yy,1,1,i>steps-3?WHITE:DIM);
+          if(i%8===4){ px(xx+wd.lean,yy,1,1,DIM); px(xx+wd.lean*2,yy-1,1,1,DIM); }
+        }
+      }
+    });
+    // sandy dotted floor
+    for(var fx=3;fx<W-3;fx+=7) px(fx,H-3+((fx*7)%3===0?1:0),2,1,'rgba(255,255,255,0.35)');
+    // bubbles
+    bubbles.forEach(function(b){
+      var bx=b.x+Math.sin(t*2.2+b.ph)*1.6;
+      ellipseOutline(bx,b.y,b.r,b.r,'rgba(255,255,255,0.65)');
+      px(bx-b.r*0.4,b.y-b.r*0.4,1,1,'rgba(255,255,255,0.9)');
+    });
+    // pellets
+    pellets.forEach(function(p){ px(p.x,p.y,p.s,p.s,WHITE); });
+    // fish (small one behind)
+    drawFish(fishes[1],t); drawFish(fishes[0],t);
+    // hearts
+    hearts.forEach(function(h){ drawHeart(h.x,h.y,h.life); });
+  }
+
+  /* ---------- simulation ---------- */
+  function nearestPellet(f,claimed){
+    var best=null,bd=1e9;
+    pellets.forEach(function(p){
+      if(claimed && claimed.indexOf(p)>=0) return;
+      var dx=p.x-f.x,dy=p.y-f.y,d=dx*dx+dy*dy;
+      if(d<bd){bd=d;best=p;}
+    });
+    return best||nearestPellet(f,null);
+  }
+  function step(f,dt,t,claimed){
+    if(f.mouth>0) f.mouth-=dt;
+    var p=pellets.length?nearestPellet(f,claimed):null;
+    if(p&&claimed) claimed.push(p);
+    f.target=p;
+    var gx,gy,sp;
+    if(p){ gx=p.x-f.dir*15*f.scale; gy=p.y-1; sp=f.speed*2.1; }
+    else{
+      f.wait-=dt;
+      var dx=f.tx-f.x,dy=f.ty-f.y;
+      if(f.wait<=0||dx*dx+dy*dy<100){
+        f.tx=34+Math.random()*(W-68);
+        f.ty=H*0.22+Math.random()*H*0.5;
+        f.wait=2.5+Math.random()*3.5;
+      }
+      gx=f.tx; gy=f.ty; sp=f.speed;
+    }
+    var dx2=gx-f.x,dy2=gy-f.y,dist=Math.hypot(dx2,dy2)||1;
+    var want=Math.min(sp,dist*1.6);
+    f.vx+=(dx2/dist*want-f.vx)*Math.min(1,dt*2.2);
+    f.vy+=(dy2/dist*want-f.vy)*Math.min(1,dt*2.2);
+    f.x+=f.vx*dt; f.y+=f.vy*dt;
+    if(Math.abs(f.vx)>4) f.dir=f.vx>0?1:-1;
+    var m=26*f.scale;
+    f.x=Math.max(m,Math.min(W-m,f.x));
+    f.y=Math.max(18,Math.min(H-14,f.y));
+    // eat
+    if(p && f._mouthX!==undefined){
+      var ex=p.x-f._mouthX,ey=p.y-f._mouthY;
+      if(ex*ex+ey*ey<121){
+        pellets.splice(pellets.indexOf(p),1);
+        f.mouth=0.35;
+        hearts.push({x:f._mouthX,y:f._mouthY-10,life:1});
+      }
+    }
+  }
+
+  var last=performance.now();
+  function frame(now){
+    var dt=Math.min(0.05,(now-last)/1000); last=now;
+    var t=now/1000;
+    // pellets sink slowly, drift, rest on floor then fade away
+    for(var i=pellets.length-1;i>=0;i--){
+      var p=pellets[i];
+      if(p.y<H-6){ p.y+=p.vy*dt; p.x+=Math.sin(t*2+p.ph)*4*dt; }
+      else { p.rest+=dt; if(p.rest>7) pellets.splice(i,1); }
+    }
+    var claimed=[]; fishes.forEach(function(f){ step(f,dt,t,claimed); });
+    bubbles.forEach(function(b,i){
+      b.y-=b.sp*dt;
+      if(b.y<8) bubbles[i]=newBubble(false);
+    });
+    for(var j=hearts.length-1;j>=0;j--){
+      hearts[j].y-=11*dt; hearts[j].life-=dt*0.9;
+      if(hearts[j].life<=0) hearts.splice(j,1);
+    }
+    drawScene(t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* test hooks (harmless, used for automated checks) */
+  window.__yugang={feed:feed,state:function(){
+    return {fed:fed,pellets:pellets.length,W:W,H:H,
+            fish:fishes.map(function(f){return{x:Math.round(f.x),y:Math.round(f.y),dir:f.dir};})};
+  }};
+})();
+</script>
+</body>
+</html>
