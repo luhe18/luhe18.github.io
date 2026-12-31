@@ -525,22 +525,22 @@ function renderEditor(){
 function renderAll(){renderCards();renderEditor()}
 let picker=null;
 function openPicker(kind,slotIdx,tacIdx){
-  picker={kind,slotIdx,tacIdx,filter:"全部"};
+  picker={kind,slotIdx,tacIdx,filter:kind==="hero"?"全部":"主动"};
   $("modalTitle").textContent=kind==="hero"?"选择武将（共"+HEROES.length+"位）":"选择战法（共"+TACTICS.length+"个）";
   $("modalSearch").value="";$("modal").classList.add("open");renderPicker();
 }
 function renderPicker(){
   const q=$("modalSearch").value.trim();
-  const filters=picker.kind==="hero"?["全部","魏","蜀","吴","群","汉"]:["全部","主动","突击","被动","指挥","阵法","兵种","内政"];
-  $("modalFilters").innerHTML=filters.map(f=>`<button data-f="${f}" class="${picker.filter===f?"on":""}">${f}</button>`).join("");
+  const filters=picker.kind==="hero"?["全部","魏","蜀","吴","群","汉"]:["主动","突击","指挥","被动","阵法","兵种","内政"];
+  $("modalFilters").innerHTML=filters.map(f=>{const n=picker.kind==="hero"?"":` ${TACTICS.filter(t=>t.type===f).length}`;return`<button data-f="${f}" class="${picker.filter===f?"on":""}">${picker.kind==="hero"?f:f+"战法"+n}</button>`}).join("");
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{picker.filter=b.dataset.f;renderPicker()});
   let items;
   if(picker.kind==="hero"){
     items=HEROES.filter(h=>(picker.filter==="全部"||h.faction===picker.filter)&&(!q||h.name.includes(q)||h.innate.includes(q)));
     $("modalList").innerHTML=items.map(h=>{const st=baseStats(h);return`<button class="item" data-pick="${h.name}"><span><b>${h.name}</b> <small>${h.faction}国 · ${h.apt||"内政"}<br>统${st[0]} 武${st[1]} 智${st[2]} 速${st[3]}</small></span><small>自带【${h.innate}】</small></button>`}).join("")||"<div class='note'>没找到</div>";
   }else{
-    items=TACTICS.filter(t=>(picker.filter==="全部"||t.type===picker.filter)&&(!q||t.name.includes(q)));
-    $("modalList").innerHTML=items.map(t=>`<button class="item" data-pick="${t.name}"><span><b>${t.name}</b></span><small>${t.type} · 发动${t.rate}%</small></button>`).join("")||"<div class='note'>没找到</div>";
+    items=TACTICS.filter(t=>t.type===picker.filter&&(!q||t.name.includes(q)));
+    $("modalList").innerHTML=(items.length?`<div class="note" style="font-size:15px;color:#ffd98a;margin:4px 0 8px">【${picker.filter}战法】共${items.length}个，点一个装上</div>`:"")+items.map(t=>`<button class="item" data-pick="${t.name}"><span><b>${t.name}</b></span><small>${t.type} · 发动${t.rate}%</small></button>`).join("")||"<div class='note'>没找到</div>";
   }
   document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
     const c=state[state.edit];
