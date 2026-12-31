@@ -386,12 +386,12 @@ function simulate(cfgA,cfgB,seed){
     if(bm==="诱敌之策"){u.reduce-=0.08;allyOf(u).forEach(v=>{if(v!==u)v.dmgUp+=0.05})}
     if(bm==="示敌以弱")u.activeRateUp+=4;
     if(bm==="应机立断")u.dmgUp+=0.06; if(bm==="枕戈坐甲")u.evade+=0.08;
-    if(bm==="乐善好施"||bm==="审时度势")u.healUp=(u.healUp||0)+0.12; if(bm==="三军之众")u.healAura=(u.healAura||0)+0.35;
+    if(bm==="乐善好施"||bm==="审时度势")u.healUp=(u.healUp||0)+0.12; if(bm==="三军之众")u.healAura=(u.healAura||0)+0.2;
     if(bm==="以退为进")u.reduce+=0.08; if(bm==="出奇制胜"){u.dmgUp-=0.2;u.activeRateUp+=10}
     if(bm==="千里疾行"){u.stats[1]=Math.round(u.stats[1]*0.5);u.stats[2]=Math.round(u.stats[2]*0.5);u.assaultRateUp=(u.assaultRateUp||0)+15}
     if(bs==="统军")u.stats[0]+=20; if(bs==="锐利")u.assaultRateUp=(u.assaultRateUp||0)+2;
     if(bs==="归心"||bs==="远谋")u.dmgUp+=0.03; if(bs==="锤炼"||bs==="开阖")u.reduce+=0.03;
-    if(bs==="久战"){u.dmgUp+=0.03;u.healAura=(u.healAura||0)+0.18} if(bs==="善战")u.dmgUp+=0.03; if(bs==="精准")u.crit+=0.03;}
+    if(bs==="久战"){u.dmgUp+=0.03;u.healAura=(u.healAura||0)+0.1} if(bs==="善战")u.dmgUp+=0.03; if(bs==="精准")u.crit+=0.03;}
     log(0,`${u.name}兵书【${u.book}】${bm}＋${u.bookSub}＋${u.bookSub2}已生效`,"");
     // 指挥/被动/阵法/兵种战法
     for(const t of u.tacs){
@@ -412,10 +412,10 @@ function simulate(cfgA,cfgB,seed){
       else if(t.name==="虎豹骑"){allies.forEach(v=>{v.stats[1]+=40;v.assaultRateUp=(v.assaultRateUp||0)+10});log(0,`${u.name}发动【虎豹骑】，我军武力+40，突击发动率+10%`,"")}
       else if(t.type==="兵种"){allies.forEach(v=>{v.dmgUp+=0.08;v.reduce+=0.05});log(0,`${u.name}发动兵种战法【${t.name}】，我军获得强化`,"")}
       else if(/神射|弓腰姬|虎踞鹰扬|锦帆百翎|槊血纵横/.test(t.name)){u.combo+=0.45;u.dmgUp+=0.08;log(0,`${u.name}发动【${t.name}】，获得连击`,"")}
-      else if(t.name==="离月"){allies.forEach(v=>v.reduce+=0.10);u.healAura=(u.healAura||0)+1.0;log(0,`${u.name}发动【离月】，我军治疗后减伤叠加`,"")}
+      else if(t.name==="离月"){allies.forEach(v=>v.reduce+=0.06);u.healAura=(u.healAura||0)+0.7;log(0,`${u.name}发动【离月】，我军治疗后减伤叠加`,"")}
       else if(t.name==="深藏若虚"){u.reduce+=0.27;u.healAura=(u.healAura||0)+0.8;log(0,`${u.name}发动【深藏若虚】，自身每回合治疗并减伤`,"")}
-      else if(t.name==="桃园结义"){allies.forEach(v=>v.reduce+=0.12);u.healAura=(u.healAura||0)+0.7;log(0,`${u.name}发动【桃园结义】，我军减伤并持续恢复`,"")}
-      else if(t.name==="刚柔并济"){allies.forEach(v=>v.reduce+=0.10);u.healAura=(u.healAura||0)+0.6;log(0,`${u.name}发动【刚柔并济】，我军减伤并持续恢复`,"")}
+      else if(t.name==="桃园结义"){allies.forEach(v=>v.reduce+=0.05);u.healAura=(u.healAura||0)+0.45;log(0,`${u.name}发动【桃园结义】，我军减伤并持续恢复`,"")}
+      else if(t.name==="刚柔并济"){allies.forEach(v=>v.reduce+=0.05);u.healAura=(u.healAura||0)+0.4;log(0,`${u.name}发动【刚柔并济】，我军减伤并持续恢复`,"")}
       else if(t.name==="承天靖世"){u.interrupt=0.28;u.reduce+=0.10;log(0,`${u.name}发动【承天靖世】，威慑敌军、可能打断主动战法`,"ctrl")}
       else if(t.name==="国之桢干"){allies.forEach(v=>{v.dmgUp+=0.08;v.reduce+=0.08});log(0,`${u.name}发动【国之桢干】，我军增伤减伤`,"")}
       else if(t.tag==="heal"){u.healAura=(u.healAura||0)+0.9;log(0,`${u.name}发动【${t.name}】，每回合恢复我军兵力`,"")}
@@ -442,7 +442,7 @@ function simulate(cfgA,cfgB,seed){
       for(const d of u.dots){if(d.turns>0&&u.alive){hurt(d.src,u,calcDmg(d.src,u,"magic",d.rate),"magic",d.label);d.turns--}}
       u.dots=u.dots.filter(d=>d.turns>0);
       if(!u.alive)continue;
-      if(u.healAura){alive(allyOf(u)).sort((a,b)=>a.hp-b.hp).slice(0,2).forEach(v=>heal(u,v,(u.stats[2]/250)*430*u.healAura,(u.tacs.find(t=>t.tag==="heal")||u.tacs[0]).name))}
+      if(u.healAura){alive(allyOf(u)).sort((a,b)=>a.hp-b.hp).slice(0,2).forEach(v=>heal(u,v,(u.stats[2]/250)*430*Math.min(u.healAura,1.35),(u.tacs.find(t=>t.tag==="heal")||u.tacs[0]).name))}
       if(u.magicAura&&round>=2){const foes=alive(foeOf(u));if(foes.length&&rnd()<0.7)hurt(u,foes[Math.floor(rnd()*foes.length)],calcDmg(u,foes[0],"magic",u.magicAura),"magic","自带战法")}
       if(u.physAura&&round>=2){const foes=alive(foeOf(u));if(foes.length&&rnd()<0.7)hurt(u,foes[Math.floor(rnd()*foes.length)],calcDmg(u,foes[0],"phys",u.physAura),"phys","自带战法")}
       if(u.tacs.some(t=>t.name==="士别三日")&&round===4){u.stats[2]+=68;alive(foeOf(u)).forEach(v=>hurt(u,v,calcDmg(u,v,"magic",1.8),"magic","士别三日"))}
