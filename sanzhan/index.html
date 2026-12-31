@@ -251,15 +251,15 @@ function buildTeam(cfg,side){
   return cfg.slots.map((s,i)=>{
     const hero=heroByName[s.hero],apt=aptOf(hero,cfg.troop);
     const aptMul={S:1.2,A:1,B:0.8,C:0.7}[apt];
-    let st=baseStats(hero);
+    let st=(s.custom&&s.custom.length===4)?s.custom.slice():baseStats(hero);
     const role=tacByName[hero.innate]?tacByName[hero.innate].tag:"buff";
     const addIdx=s.add==="武"?1:s.add==="智"?2:s.add==="统"?0:s.add==="速"?3:(role==="phys"?1:role==="magic"||role==="heal"||role==="ctrl"||role==="dot"?2:0);
-    st[addIdx]+=50; st=st.map((v,j)=>Math.round(v+(j===addIdx?s.red*10:s.red*3)));
+    const panel=st.slice();st[addIdx]+=50; st=st.map((v,j)=>Math.round(v+(j===addIdx?s.red*10:s.red*3)));
     const factionMul=sameFaction?1.1:1;
     const eff=st.map(v=>Math.round(v*aptMul*factionMul));
     const tacs=[hero.innate,...s.tacs].map(n=>tacByName[n]||{name:n,type:"主动",rate:35,tag:"phys",power:1.4});
-    return{side,idx:i,hero,name:hero.name,faction:hero.faction,apt,stats:eff,rawStats:st,
-      hp:cfg.troops,maxHp:cfg.troops,tacs,book:s.book,bookMain:s.main,bookSub:s.sub,
+    return{side,idx:i,hero,name:hero.name,faction:hero.faction,apt,stats:eff,rawStats:panel,
+      hp:cfg.troops,maxHp:cfg.troops,panel,tacs,book:s.book,bookMain:s.main,bookSub:s.sub,
       dmgUp:0,dmgDown:0,reduce:0,reducePhys:0,reduceMagic:0,evade:0,crit:0.03,combo:0,first:false,
       stun:0,silence:0,disarm:0,weak:0,dots:[],counter:0,taunt:0,share:0,healUp:0,activeRateUp:0,
       dealt:0,healed:0,taken:0,alive:true,isMain:i===0};
@@ -353,7 +353,7 @@ function simulate(cfgA,cfgB,seed){
   if(COUNTER[cfgA.troop]===cfgB.troop)log(0,`兵种克制：我方${cfgA.troop}兵克制敌方${cfgB.troop}兵`,"prep");
   if(COUNTER[cfgB.troop]===cfgA.troop)log(0,`兵种克制：敌方${cfgB.troop}兵克制我方${cfgA.troop}兵`,"prep");
   for(const u of all){
-    log(0,`${u.side}${u.isMain?"主将":"副将"}${u.name}：${u.faction} · ${u.apt}适性 · 统${u.stats[0]} 武${u.stats[1]} 智${u.stats[2]} 速${u.stats[3]} · 兵力${u.maxHp}`,"");
+    log(0,`${u.side}${u.isMain?"主将":"副将"}${u.name}：${u.faction} · ${u.apt}适性 · 面板统${u.rawStats[0]} 武${u.rawStats[1]} 智${u.rawStats[2]} 速${u.rawStats[3]} → 准备回合统${u.stats[0]} 武${u.stats[1]} 智${u.stats[2]} 速${u.stats[3]} · 兵力${u.maxHp}`,"");
     // 兵书
     const bm=u.bookMain,bs=u.bookSub;
     if(bs==="执锐"||bs==="励军")u.dmgUp+=0.03; if(bs==="武略")u.dmgUp+=0.04;
@@ -495,7 +495,7 @@ function renderEditor(){
     return`<div class="slot"><div class="slothead">
     <div class="avatar f${hero.faction}">${s.hero.replace("SP","").slice(0,1)}</div>
     <div style="flex:1"><span class="gname">${s.hero}</span><span class="tag">${i===0?"主将":"副将"}</span><span class="tag">${hero.faction}国</span><span class="tag">${c.troop}兵${u.apt}适性</span>
-    <div class="stats">统${u.stats[0]} 武${u.stats[1]} 智${u.stats[2]} 速${u.stats[3]}（50级含适性/阵营）<br>自带战法【${hero.innate}】</div></div>
+    <div class="stats">数值面板（50级）：统${u.rawStats[0]} 武${u.rawStats[1]} 智${u.rawStats[2]} 速${u.rawStats[3]}<br>准备回合（含加点/红度/适性/阵营）：统${u.stats[0]} 武${u.stats[1]} 智${u.stats[2]} 速${u.stats[3]}<br>自带战法【${hero.innate}】</div></div>
     <button data-hero="${i}">换将</button></div>
     <div class="tacrow">${tacBtn(s.tacs[0],0)}${tacBtn(s.tacs[1],1)}</div>
     <div class="row" style="margin-top:8px;font-size:13px"><span>红度</span>
@@ -506,6 +506,10 @@ function renderEditor(){
     <select data-main="${i}" style="flex:1">${BOOKS[s.book].main.map(b=>`<option ${s.main===b?"selected":""}>${b}</option>`).join("")}</select>
     <select data-sub="${i}" style="flex:1">${BOOKS[s.book].sub.map(b=>`<option ${s.sub===b?"selected":""}>${b}</option>`).join("")}</select></div>
     <div class="note">${s.main}：${BOOK_DESC[s.main]||""}；${s.sub}：${BOOK_DESC[s.sub]||""}</div>
+    <div class="row" style="margin-top:8px;font-size:13px"><span>改面板</span>
+    ${["统","武","智","速"].map((n,j)=>`<label>${n}<input type="number" data-panel="${i}-${j}" value="${u.rawStats[j]}" min="1" max="400" style="width:58px;background:#171310;color:#f3e9d2;border:1px solid #7a6238;border-radius:8px;padding:6px;margin-left:3px"></label>`).join("")}
+    <button data-panel-reset="${i}">恢复默认面板</button></div>
+    <div class="note">面板填你游戏里50级的四维，系统再叠加点、红度、兵种适性和阵营加成算伤害。</div>
     </div>`}).join("");
   document.querySelectorAll("[data-hero]").forEach(b=>b.onclick=()=>openPicker("hero",+b.dataset.hero));
   document.querySelectorAll("[data-tac]").forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.tac.split("-").map(Number);openPicker("tac",i,j)});
@@ -514,6 +518,9 @@ function renderEditor(){
   document.querySelectorAll("[data-book]").forEach(sel=>sel.onchange=()=>{const s=c.slots[+sel.dataset.book];s.book=sel.value;s.main=BOOKS[s.book].main[0];s.sub=BOOKS[s.book].sub[0];save();renderAll()});
   document.querySelectorAll("[data-main]").forEach(sel=>sel.onchange=()=>{c.slots[+sel.dataset.main].main=sel.value;save();renderAll()});
   document.querySelectorAll("[data-sub]").forEach(sel=>sel.onchange=()=>{c.slots[+sel.dataset.sub].sub=sel.value;save();renderAll()});
+  document.querySelectorAll("[data-panel]").forEach(inp=>inp.onchange=()=>{const[i,j]=inp.dataset.panel.split("-").map(Number);const sl=c.slots[i];
+    if(!sl.custom)sl.custom=team[i].rawStats.slice();sl.custom[j]=Math.max(1,Math.min(400,+inp.value||1));save();renderAll()});
+  document.querySelectorAll("[data-panel-reset]").forEach(b=>b.onclick=()=>{delete c.slots[+b.dataset.panelReset].custom;save();renderAll()});
 }
 function renderAll(){renderCards();renderEditor()}
 let picker=null;
@@ -530,7 +537,7 @@ function renderPicker(){
   let items;
   if(picker.kind==="hero"){
     items=HEROES.filter(h=>(picker.filter==="全部"||h.faction===picker.filter)&&(!q||h.name.includes(q)||h.innate.includes(q)));
-    $("modalList").innerHTML=items.map(h=>`<button class="item" data-pick="${h.name}"><span><b>${h.name}</b> <small>${h.faction}国 · ${h.apt||"内政"}</small></span><small>自带【${h.innate}】</small></button>`).join("")||"<div class='note'>没找到</div>";
+    $("modalList").innerHTML=items.map(h=>{const st=baseStats(h);return`<button class="item" data-pick="${h.name}"><span><b>${h.name}</b> <small>${h.faction}国 · ${h.apt||"内政"}<br>统${st[0]} 武${st[1]} 智${st[2]} 速${st[3]}</small></span><small>自带【${h.innate}】</small></button>`}).join("")||"<div class='note'>没找到</div>";
   }else{
     items=TACTICS.filter(t=>(picker.filter==="全部"||t.type===picker.filter)&&(!q||t.name.includes(q)));
     $("modalList").innerHTML=items.map(t=>`<button class="item" data-pick="${t.name}"><span><b>${t.name}</b></span><small>${t.type} · 发动${t.rate}%</small></button>`).join("")||"<div class='note'>没找到</div>";
