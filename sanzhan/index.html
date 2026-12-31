@@ -218,7 +218,7 @@ const BOOK_DESC={"一鼓作气":"突击战法伤害提高，随后递减","胜�
 "临敌不乱":"第4回合清除友军负面","无功而励":"被控制时恢复兵力","诱敌之策":"自身受伤提高、友军增伤","分而疾战":"受伤降低",
 "援其必攻":"治疗最低友军时使其减伤","洞若观火":"受属性降低时概率免疫","乐善好施":"治疗概率大幅提升","枕戈坐甲":"第2-6回合概率获得抵御","三军之众":"第2-4回合获得急救","神清气净":"累计受控后清除友军负面","应机立断":"每回合首次造成伤害提升","久战":"获得攻心和倒戈","远谋":"持续状态伤害提升","锐利":"突击战法发动率提升","归心":"准备战法发动率提升","锤炼":"受持续状态伤害降低","统军":"统率提升20","审时度势":"受伤提升、治疗提升","兵行诡道":"第2回合双方单体伤害大降","以直报怨":"受控时概率反击兵刃伤害","以退为进":"减伤但逐回合递减","千里疾行":"武智大降、突击发动率大升","出奇制胜":"伤害大降、自带主动发动率大升","开阖":"发动主动后受伤降低","仙姿":"武力智力按魅力提升","持重":"第4、5回合免疫混乱","精准":"第2、3回合必中","善战":"每次造成伤害后增伤叠加","分利":"受兵刃/谋略伤害后统/智提升","散仙":"6%规避","掩虚":"自身兵力最低时受伤降低","速战":"速度提高16","驰援":"首回合援护友军","厉军":"随机友军增伤3%","救主":"主将受伤降低、自身受伤提高","百战":"自带战法发动概率提高3%"};
 // ===== 阵容预设 =====
-function slot(hero,t1,t2,book,main,sub,add){return{hero,tacs:[t1,t2],book,main,sub,red:0,add:add||"auto"}}
+function slot(hero,t1,t2,book,main,sub,add){const sub2=BOOKS[book].sub.find(x=>x!==sub)||sub;return{hero,tacs:[t1,t2],book,main,sub,sub2,red:0,add:add||"auto"}}
 const PRESETS=[
 {name:"麒麟弓",troop:"弓",slots:[slot("姜维","夺魂挟魄","杯蛇鬼车","虚实","攻其不备","鬼谋","智"),slot("庞统","太平道法","士别三日","虚实","后发先至","鬼谋","智"),slot("诸葛亮","暂避其锋","刮骨疗毒","九变","临敌不乱","救主","智")]},
 {name:"魏法骑",troop:"骑",slots:[slot("曹操","暂避其锋","刮骨疗毒","军形","严阵以待","守势","统"),slot("程昱","太平道法","士别三日","虚实","后发先至","鬼谋","智"),slot("贾诩","伪书相间","士别三日","虚实","以治击乱","鬼谋","智")]},
@@ -263,7 +263,7 @@ function buildTeam(cfg,side){
     const eff=st.map(v=>Math.round(v*aptMul*factionMul));
     const tacs=[hero.innate,...s.tacs].map(n=>tacByName[n]||{name:n,type:"主动",rate:35,tag:"phys",power:1.4});
     return{side,idx:i,hero,name:hero.name,faction:hero.faction,apt,stats:eff,rawStats:panel,
-      hp:cfg.troops,maxHp:cfg.troops,panel,tacs,book:s.book,bookMain:s.main,bookSub:s.sub,
+      hp:cfg.troops,maxHp:cfg.troops,panel,tacs,book:s.book,bookMain:s.main,bookSub:s.sub,bookSub2:(s.sub2&&s.sub2!==s.sub&&BOOKS[s.book].sub.includes(s.sub2))?s.sub2:BOOKS[s.book].sub.find(x=>x!==s.sub),
       dmgUp:0,dmgDown:0,reduce:0,reducePhys:0,reduceMagic:0,evade:0,crit:0.03,combo:0,first:false,
       stun:0,silence:0,disarm:0,weak:0,dots:[],counter:0,taunt:0,share:0,healUp:0,activeRateUp:0,
       dealt:0,healed:0,taken:0,alive:true,isMain:i===0};
@@ -359,7 +359,7 @@ function simulate(cfgA,cfgB,seed){
   for(const u of all){
     log(0,`${u.side}${u.isMain?"主将":"副将"}${u.name}：${u.faction} · ${u.apt}适性 · 面板统${u.rawStats[0]} 武${u.rawStats[1]} 智${u.rawStats[2]} 速${u.rawStats[3]} → 准备回合统${u.stats[0]} 武${u.stats[1]} 智${u.stats[2]} 速${u.stats[3]} · 兵力${u.maxHp}`,"");
     // 兵书
-    const bm=u.bookMain,bs=u.bookSub;
+    const bm=u.bookMain;for(const bs of[u.bookSub,u.bookSub2]){
     if(bs==="执锐"||bs==="厉军")u.dmgUp+=0.03; if(bs==="武略")u.dmgUp+=0.04;
     if(bs==="鬼谋"||bs==="文韬")u.dmgUp+=0.045; if(bs==="将威")u.crit+=0.03;
     if(bs==="防备"||bs==="分而疾战")u.reduce+=0.03; if(bs==="守势")u.reduce+=0.05;
@@ -377,8 +377,8 @@ function simulate(cfgA,cfgB,seed){
     if(bm==="千里疾行"){u.stats[1]=Math.round(u.stats[1]*0.5);u.stats[2]=Math.round(u.stats[2]*0.5);u.assaultRateUp=(u.assaultRateUp||0)+15}
     if(bs==="统军")u.stats[0]+=20; if(bs==="锐利")u.assaultRateUp=(u.assaultRateUp||0)+2;
     if(bs==="归心"||bs==="远谋")u.dmgUp+=0.03; if(bs==="锤炼"||bs==="开阖")u.reduce+=0.03;
-    if(bs==="久战"||bs==="善战")u.dmgUp+=0.03; if(bs==="精准")u.crit+=0.03;
-    log(0,`${u.name}兵书【${u.book}】${bm}＋${bs}已生效`,"");
+    if(bs==="久战"||bs==="善战")u.dmgUp+=0.03; if(bs==="精准")u.crit+=0.03;}
+    log(0,`${u.name}兵书【${u.book}】${bm}＋${u.bookSub}＋${u.bookSub2}已生效`,"");
     // 指挥/被动/阵法/兵种战法
     for(const t of u.tacs){
       if(!["指挥","被动","阵法","兵种"].includes(t.type))continue;
@@ -472,6 +472,7 @@ for(const side of["my","foe"])for(const sl of state[side].slots){
   if(!BOOKS[sl.book])sl.book="虚实";
   if(!BOOKS[sl.book].main.includes(sl.main))sl.main=BOOKS[sl.book].main[0];
   if(!BOOKS[sl.book].sub.includes(sl.sub))sl.sub=BOOKS[sl.book].sub[0];
+  if(!sl.sub2||sl.sub2===sl.sub||!BOOKS[sl.book].sub.includes(sl.sub2))sl.sub2=BOOKS[sl.book].sub.find(x=>x!==sl.sub);
 }
 function cfgOf(side){const c=state[side];return{troop:c.troop,troops:c.troops,morale:c.morale,slots:c.slots}}
 function cardHTML(u,hp){
@@ -520,8 +521,9 @@ function renderEditor(){
     <div class="row" style="margin-top:8px;font-size:13px"><span>兵书</span>
     <select data-book="${i}">${Object.keys(BOOKS).map(b=>`<option ${s.book===b?"selected":""}>${b}</option>`).join("")}</select>
     <select data-main="${i}" style="flex:1">${BOOKS[s.book].main.map(b=>`<option ${s.main===b?"selected":""}>${b}</option>`).join("")}</select>
-    <select data-sub="${i}" style="flex:1">${BOOKS[s.book].sub.map(b=>`<option ${s.sub===b?"selected":""}>${b}</option>`).join("")}</select></div>
-    <div class="note">${s.main}：${BOOK_DESC[s.main]||""}；${s.sub}：${BOOK_DESC[s.sub]||""}</div>
+    <select data-sub="${i}" style="flex:1">${BOOKS[s.book].sub.map(b=>`<option ${s.sub===b?"selected":""}>${b}</option>`).join("")}</select>
+    <select data-sub2="${i}" style="flex:1">${BOOKS[s.book].sub.map(b=>`<option ${(s.sub2||BOOKS[s.book].sub.find(x=>x!==s.sub))===b?"selected":""}>${b}</option>`).join("")}</select></div>
+    <div class="note">大兵书 ${s.main}：${BOOK_DESC[s.main]||""}；小兵书 ${s.sub}：${BOOK_DESC[s.sub]||""}；小兵书 ${s.sub2||""}：${BOOK_DESC[s.sub2]||""}</div>
     <div class="row" style="margin-top:8px;font-size:13px"><span>改面板</span>
     ${["统","武","智","速"].map((n,j)=>`<label>${n}<input type="number" data-panel="${i}-${j}" value="${u.rawStats[j]}" min="1" max="400" style="width:58px;background:#171310;color:#f3e9d2;border:1px solid #7a6238;border-radius:8px;padding:6px;margin-left:3px"></label>`).join("")}
     <button data-panel-reset="${i}">恢复默认面板</button></div>
@@ -531,9 +533,10 @@ function renderEditor(){
   document.querySelectorAll("[data-tac]").forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.tac.split("-").map(Number);openPicker("tac",i,j)});
   document.querySelectorAll("[data-red]").forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.red.split("-");const s=c.slots[+i];s.red=Math.max(0,Math.min(5,s.red+(d==="+"?1:-1)));save();renderAll()});
   document.querySelectorAll("[data-add]").forEach(sel=>sel.onchange=()=>{c.slots[+sel.dataset.add].add=sel.value;save();renderAll()});
-  document.querySelectorAll("[data-book]").forEach(sel=>sel.onchange=()=>{const s=c.slots[+sel.dataset.book];s.book=sel.value;s.main=BOOKS[s.book].main[0];s.sub=BOOKS[s.book].sub[0];save();renderAll()});
+  document.querySelectorAll("[data-book]").forEach(sel=>sel.onchange=()=>{const s=c.slots[+sel.dataset.book];s.book=sel.value;s.main=BOOKS[s.book].main[0];s.sub=BOOKS[s.book].sub[0];s.sub2=BOOKS[s.book].sub[1];save();renderAll()});
   document.querySelectorAll("[data-main]").forEach(sel=>sel.onchange=()=>{c.slots[+sel.dataset.main].main=sel.value;save();renderAll()});
-  document.querySelectorAll("[data-sub]").forEach(sel=>sel.onchange=()=>{c.slots[+sel.dataset.sub].sub=sel.value;save();renderAll()});
+  document.querySelectorAll("[data-sub]").forEach(sel=>sel.onchange=()=>{const sl=c.slots[+sel.dataset.sub];sl.sub=sel.value;if(sl.sub2===sl.sub)sl.sub2=BOOKS[sl.book].sub.find(x=>x!==sl.sub);save();renderAll()});
+  document.querySelectorAll("[data-sub2]").forEach(sel=>sel.onchange=()=>{const sl=c.slots[+sel.dataset.sub2];sl.sub2=sel.value;if(sl.sub2===sl.sub)sl.sub=BOOKS[sl.book].sub.find(x=>x!==sl.sub2);save();renderAll()});
   document.querySelectorAll("[data-panel]").forEach(inp=>inp.onchange=()=>{const[i,j]=inp.dataset.panel.split("-").map(Number);const sl=c.slots[i];
     if(!sl.custom)sl.custom=team[i].rawStats.slice();sl.custom[j]=Math.max(1,Math.min(400,+inp.value||1));save();renderAll()});
   document.querySelectorAll("[data-panel-reset]").forEach(b=>b.onclick=()=>{delete c.slots[+b.dataset.panelReset].custom;save();renderAll()});
@@ -555,7 +558,7 @@ function renderPicker(){
     items=HEROES.filter(h=>(picker.filter==="全部"||h.faction===picker.filter)&&(!q||h.name.includes(q)||h.innate.includes(q)));
     $("modalList").innerHTML=items.map(h=>{const st=baseStats(h);return`<button class="item" data-pick="${h.name}"><span><b>${h.name}</b> <small>${h.faction}国 · ${h.apt||"内政"}<br>统${st[0]} 武${st[1]} 智${st[2]} 速${st[3]}</small></span><small>自带【${h.innate}】</small></button>`}).join("")||"<div class='note'>没找到</div>";
   }else{
-    items=SELECTABLE.filter(t=>t.type===picker.filter&&(!q||t.name.includes(q)));
+    items=SELECTABLE.filter(t=>q?t.name.includes(q):t.type===picker.filter);
     $("modalList").innerHTML=(items.length?`<div class="note" style="font-size:15px;color:#ffd98a;margin:4px 0 8px">【${picker.filter}战法】共${items.length}个，点一个装上</div>`:"")+items.map(t=>`<button class="item" data-pick="${t.name}"><span><b>${t.name}</b></span><small>${t.type} · 发动${t.rate}%</small></button>`).join("")||"<div class='note'>没找到</div>";
   }
   document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
@@ -584,7 +587,7 @@ $("btnRandom").onclick=()=>{
 };
 function lineupText(){
   const fmt=(label,c)=>label+" "+c.troop+"兵 兵力"+c.troops+" 士气"+c.morale+"\n"+c.slots.map((s,i)=>
-   (i===0?"主将 ":"副将 ")+s.hero+"（"+s.red+"红）战法："+s.tacs.join("、")+" 兵书："+s.book+"·"+s.main+"＋"+s.sub).join("\n");
+   (i===0?"主将 ":"副将 ")+s.hero+"（"+s.red+"红）战法："+s.tacs.join("、")+" 兵书："+s.book+"·"+s.main+"＋"+s.sub+"＋"+(s.sub2||"")).join("\n");
   return fmt("我方",state.my)+"\n"+fmt("敌方",state.foe);
 }
 $("btnCopy").onclick=async()=>{try{await navigator.clipboard.writeText(lineupText());$("btnCopy").textContent="已复制"}catch(e){alert(lineupText())}setTimeout(()=>$("btnCopy").textContent="复制阵容文字",1500)};
