@@ -160,19 +160,19 @@ const TAC_RAW={
 "兵种":"飞熊军 虎豹骑 陷阵营 藤甲兵 先登死士 解烦卫 无当飞军 西凉铁骑 白马义从 锦帆军 青州兵 大戟士 白毦兵 丹阳兵 虎卫军 象兵",
 "内政":"七步成诗 仓廪丰实 克遵画一 别具匠心 功勋克举 国色 天下名巧 天香 奇施经略 戮力上国 晓知良木 水镜先生 清流雅望 王佐之才 经术政要 花容月貌 仓廪而实 细致入微 养马有道 争分夺秒 治·经术政要 治·别具匠心"};
 // 常用战法发动率/效果（公开资料） tag: phys兵刃 magic谋略 heal治疗 ctrl控制 buff增益 debuff减益 dot持续
-const TAC_FIX={"草船借箭":[65,"heal",1.5],"夺魂挟魄":[55,"debuff",0],"上兵伐谋":[40,"magic",2.0],"刮骨疗毒":[40,"heal",1.9],
-"疾风骤雨":[40,"phys",2.2],"横扫千军":[40,"phys",1.25],"乘敌不虞":[35,"magic",2.1],"勠力同心":[50,"heal",1.2],
-"万军夺帅":[60,"ctrl",0],"临机制胜":[55,"magic",1.4],"威谋靡亢":[40,"ctrl",1.0],"五雷轰顶":[45,"magic",1.5],
+const TAC_FIX={"草船借箭":[65,"heal",1.5],"夺魂挟魄":[55,"debuff",0],"上兵伐谋":[40,"magic",1.28],"刮骨疗毒":[40,"heal",2.56],
+"疾风骤雨":[40,"phys",2.2],"横扫千军":[40,"phys",1.0],"乘敌不虞":[35,"magic",2.1],"勠力同心":[50,"heal",1.02],
+"万军夺帅":[60,"ctrl",0],"临机制胜":[55,"magic",1.4],"威谋靡亢":[40,"ctrl",1.58],"五雷轰顶":[45,"magic",1.5],
 "风助火势":[50,"magic",1.9],"将门虎女":[60,"phys",1.3],"火烧连营":[50,"dot",1.2],"焚辎营垒":[40,"magic",1.4],
 "以逸待劳":[35,"heal",1.6],"熯天炽地":[35,"magic",1.7],"伪书相间":[45,"magic",1.5],"威震华夏":[35,"phys",1.6],
-"杯蛇鬼车":[50,"magic",1.4],"破阵摧坚":[35,"phys",1.5],"神机莫测":[65,"magic",1.3],"连环计":[35,"magic",1.8],
+"杯蛇鬼车":[50,"magic",1.53],"破阵摧坚":[35,"phys",1.5],"神机莫测":[65,"magic",1.75],"连环计":[35,"magic",1.56],
 "婴城自守":[50,"heal",1.3],"据水断桥":[40,"phys",1.4],"水淹七军":[50,"phys",1.4],"火炽原燎":[50,"dot",1.2],
 "闭月":[75,"ctrl",0],"一力拒守":[55,"heal",1.2],"卧薪尝胆":[45,"phys",1.5],"天下无双":[35,"phys",2.6],
 "所向披靡":[30,"phys",1.9],"胡笳余音":[50,"heal",1.3],"黄天泰平":[40,"ctrl",1.1],"万箭齐发":[40,"phys",1.3],
 "倾国倾城":[40,"ctrl",0],"四面楚歌":[50,"dot",1.1],"固若金汤":[45,"buff",0],"处兹不惑":[35,"magic",1.4],
 "暗渡陈仓":[50,"ctrl",1.2],"精练策数":[45,"magic",1.4],"累世立名":[50,"phys",1.3],"苦肉计":[40,"ctrl",0],
-"落凤":[35,"ctrl",1.4],"鸩毒":[70,"dot",1.0],"纵兵劫掠":[35,"ctrl",1.3],"当锋摧决":[35,"ctrl",1.6],
-"摧锋断刃":[45,"phys",1.7],"一骑当千":[30,"phys",1.8],"折冲御侮":[45,"buff",1.2],"百骑劫营":[40,"phys",1.9],
+"落凤":[35,"ctrl",1.4],"鸩毒":[70,"dot",1.0],"纵兵劫掠":[35,"ctrl",1.3],"当锋摧决":[35,"ctrl",1.82],
+"摧锋断刃":[45,"phys",0.66],"一骑当千":[30,"phys",0.72],"折冲御侮":[45,"buff",1.2],"百骑劫营":[40,"phys",1.9],
 "速乘其利":[35,"phys",1.8],"将行其疾":[60,"ctrl",1.2],"暴戾无仁":[35,"phys",1.9],"克敌制胜":[40,"magic",1.7],
 "勇冠三军":[35,"ctrl",1.5],"勇者得前":[45,"buff",0],"太平道法":[100,"buff",0],"士别三日":[100,"buff",0],
 "文武双全":[100,"buff",0],"魅惑":[100,"ctrl",0],"刚勇无前":[100,"buff",0],"裸衣血战":[100,"buff",0],
@@ -277,6 +277,8 @@ function simulate(cfgA,cfgB,seed){
   const events=[];const hpSnap=()=>all.map(u=>Math.max(0,Math.round(u.hp)));
   const log=(round,text,cls,fx)=>events.push({round,text,cls:cls||"",hp:hpSnap(),fx:fx||null});
   const alive=t=>t.filter(u=>u.alive);
+  const tacStats={};
+  const tstat=(u,name)=>{const k=u.side+"|"+u.name+"|"+name;return tacStats[k]||(tacStats[k]={side:u.side,hero:u.name,name,count:0,dmg:0,heal:0})};
   const foeOf=u=>u.side==="我方"?B:A, allyOf=u=>u.side==="我方"?A:B;
   const counterMul=(u,v)=>{const tu=(u.side==="我方"?cfgA:cfgB).troop,tv=(v.side==="我方"?cfgA:cfgB).troop;
     return COUNTER[tu]===tv?1.15:COUNTER[tv]===tu?0.85:1};
@@ -288,15 +290,16 @@ function simulate(cfgA,cfgB,seed){
     let dmg=amount*(1+src.dmgUp)*(1-red);
     if(src.weak>0)dmg*=0.25;
     dmg=Math.max(1,Math.round(dmg));
-    dst.hp-=dmg;dst.taken+=dmg;src.dealt+=dmg;
+    dst.hp-=dmg;dst.taken+=dmg;src.dealt+=dmg;if(label&&label!=="普通攻击"&&label!=="反击")tstat(src,label).dmg+=dmg;
     log(curRound,`${src.name}对${dst.name}造成${kind==="phys"?"兵刃":"谋略"}伤害 ${dmg}，${dst.name}兵力 ${Math.max(0,Math.round(dst.hp))}`,"hurt",{target:all.indexOf(dst),num:-dmg});
+    if(dst.alive&&dst.emergency>0&&rnd()<0.7)heal(dst,dst,dmg*0.28,"急救");
     if(dst.hp<=0){dst.hp=0;dst.alive=false;log(curRound,`${dst.name}兵力为0，无法再战`,"ctrl")}
     if(dst.counter>0&&src.alive&&dst.alive){const c=calcDmg(dst,src,"phys",dst.counter);log(curRound,`${dst.name}发动反击`,"");hurt(dst,src,c,"phys","反击")}
     return dmg;
   }
   function heal(src,dst,amount,label){
     if(!dst.alive)return 0;const before=dst.hp;
-    dst.hp=Math.min(dst.maxHp,dst.hp+amount*(1+dst.healUp));const got=Math.round(dst.hp-before);src.healed+=got;
+    dst.hp=Math.min(dst.maxHp,dst.hp+amount*(1+dst.healUp));const got=Math.round(dst.hp-before);src.healed+=got;if(label&&label!=="指挥战法")tstat(src,label).heal+=got;
     if(got>0)log(curRound,`${src.name}的${label}使${dst.name}恢复兵力 ${got}，${dst.name}兵力 ${Math.round(dst.hp)}`,"heal",{target:all.indexOf(dst),num:got});
     return got;
   }
@@ -320,20 +323,25 @@ function simulate(cfgA,cfgB,seed){
     const cn={stun:"震慑",silence:"计穷",disarm:"缴械",weak:"虚弱"}[kind];
     log(curRound,`${src.name}的${label}使${dst.name}进入${cn}状态，持续1回合`,"ctrl");
   }
-  function castTactic(u,t){
+  function castTactic(u,t){tstat(u,t.name).count++;
     const foes=alive(foeOf(u)),allies=alive(allyOf(u));if(!foes.length)return;
     const pick=arr=>arr[Math.floor(rnd()*arr.length)];
     const group=/千军|万箭|连营|楚歌|五雷|熯天|焚辎|临机制胜|杯蛇|威震|所向|燕人|群体/.test(t.name);
     if(t.tag==="heal"){
-      const targets=[...allies].sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp).slice(0,group?2:2);
       log(curRound,`${u.name}发动【${t.name}】`,"");
-      targets.forEach(v=>heal(u,v,(u.stats[2]/250)*520*(t.power||1.3)*(0.92+rnd()*0.16),t.name));
-      if(/刮骨|草船/.test(t.name))targets.forEach(v=>{v.stun=v.silence=v.disarm=v.weak=0});
+      if(t.name==="刮骨疗毒"){const v=[...allies].sort((a,b)=>(b.maxHp-b.hp)-(a.maxHp-a.hp))[0];
+        v.stun=v.silence=v.disarm=v.weak=0;heal(u,v,(u.stats[2]/250)*520*2.56*(0.92+rnd()*0.16),t.name)}
+      else if(t.name==="勠力同心"){const n=1+Math.floor(rnd()*4);
+        for(let i=0;i<n;i++){const v=pick(allies);heal(u,v,(u.stats[2]/250)*520*1.02*(0.92+rnd()*0.16),t.name);v.stats[0]+=16}}
+      else if(t.name==="草船借箭"){allies.forEach(v=>{v.stun=v.silence=v.disarm=v.weak=0});
+        [...allies].sort(()=>rnd()-0.5).slice(0,2).forEach(v=>{v.emergency=2;log(curRound,`${v.name}获得急救状态`,"")})}
+      else{const targets=[...allies].sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp).slice(0,2);
+        targets.forEach(v=>heal(u,v,(u.stats[2]/250)*520*(t.power||1.3)*(0.92+rnd()*0.16),t.name))}
     }else if(t.tag==="buff"){
       log(curRound,`${u.name}发动【${t.name}】，自身获得增益`,"");u.dmgUp+=0.12;u.reduce+=0.06;
     }else if(t.tag==="debuff"){
       const v=pick(foes);log(curRound,`${u.name}发动【${t.name}】`,"");
-      if(t.name.includes("夺魂")){u.stats=u.stats.map((x,i)=>x+[18,18,18,10][i]);v.stats=v.stats.map((x,i)=>Math.max(20,x-[18,18,18,10][i]));
+      if(t.name.includes("夺魂")){u.stats=u.stats.map(x=>x+38);v.stats=v.stats.map(x=>Math.max(20,x-38));
         log(curRound,`${u.name}夺取${v.name}属性，自身四维提高`,"ctrl")}
       else{v.dmgUp-=0.15;log(curRound,`${v.name}造成伤害降低`,"ctrl")}
     }else if(t.tag==="ctrl"){
@@ -345,8 +353,13 @@ function simulate(cfgA,cfgB,seed){
     }else{ // phys/magic/dot
       const kind=t.tag==="phys"?"phys":"magic";
       log(curRound,`${u.name}发动【${t.name}】`,"");
-      const targets=group?[...foes].sort(()=>rnd()-0.5).slice(0,2):[pick(foes)];
-      targets.forEach(v=>{hurt(u,v,calcDmg(u,v,kind,(t.power||1.6)*(group?0.72:0.88)),kind,t.name);
+      let targets=group?[...foes].sort(()=>rnd()-0.5).slice(0,2):[pick(foes)];
+      if(/横扫千军|连环计|一骑当千/.test(t.name))targets=foes;
+      if(t.name==="上兵伐谋")targets=[[...foes].sort((a,b)=>a.hp-b.hp)[0],[...foes].sort((a,b)=>b.stats[1]-a.stats[1])[0],[...foes].sort((a,b)=>a.stats[2]-b.stats[2])[0]];
+      if(t.name==="摧锋断刃")targets=[pick(foes),pick(foes),pick(foes)];
+      if(t.name==="一骑当千"&&u.isMain)t={...t,power:1.08};
+      targets.forEach(v=>{hurt(u,v,calcDmg(u,v,kind,(t.power||1.6)),kind,t.name);
+        if(t.name==="杯蛇鬼车")[...allies].sort(()=>rnd()-0.5).slice(0,2).forEach(w=>heal(u,w,(u.stats[2]/250)*520*1.02,"杯蛇鬼车"));
         if(t.tag==="dot"&&v.alive){v.dots.push({src:u,rate:0.55,turns:2,label:t.name});log(curRound,`${v.name}进入灼烧/中毒状态`,"ctrl")}
         if(/横扫|威震/.test(t.name)&&v.alive&&rnd()<0.4)applyControl(u,v,"stun",t.name);
         if(/破阵/.test(t.name)&&v.alive){v.stats[0]=Math.max(20,v.stats[0]-30);v.stats[2]=Math.max(20,v.stats[2]-30);log(curRound,`${v.name}统率与智力降低`,"ctrl")}});
@@ -383,17 +396,20 @@ function simulate(cfgA,cfgB,seed){
     // 指挥/被动/阵法/兵种战法
     for(const t of u.tacs){
       if(!["指挥","被动","阵法","兵种"].includes(t.type))continue;
+      tstat(u,t.name).count++;
       const allies=allyOf(u),foes=foeOf(u);
-      if(t.name==="盛气凌敌"){[...foes].sort(()=>rnd()-0.5).slice(0,2).forEach(v=>v.disarm=Math.max(v.disarm,2));log(0,`${u.name}发动【盛气凌敌】，敌军2人缴械2回合`,"ctrl")}
-      else if(t.name==="暂避其锋"){const v=[...allies].sort((a,b)=>a.stats[2]-b.stats[2])[0];v.reducePhys+=0.28;u.reduceMagic+=0.20;log(0,`${u.name}发动【暂避其锋】，${v.name}兵刃减伤、${u.name}谋略减伤`,"")}
-      else if(/抚辑军民|御敌屏障|众志成城|守望相助/.test(t.name)){allies.forEach(v=>v.reduce+=0.16);log(0,`${u.name}发动【${t.name}】，我军全体减伤`,"")}
-      else if(t.name==="太平道法"){u.activeRateUp+=12;u.crit+=0.08;log(0,`${u.name}发动【太平道法】，主动战法发动概率与奇谋提高`,"")}
-      else if(t.name==="士别三日"){u.evade+=0.18;log(0,`${u.name}发动【士别三日】，获得规避并将在第4回合造成谋略伤害`,"")}
-      else if(t.name==="裸衣血战"){u.combo+=0.55;u.reduce-=0.08;log(0,`${u.name}发动【裸衣血战】，获得连击`,"")}
-      else if(t.name==="藤甲兵"){allies.forEach(v=>{v.reducePhys+=0.24;v.reduceMagic-=0.12});log(0,`${u.name}发动【藤甲兵】，我军兵刃减伤大增但怕火攻`,"")}
-      else if(/锋矢阵/.test(t.name)){const m=allies[0];m.dmgUp+=0.30;m.reduce-=0.15;log(0,`${u.name}发动【${t.name}】，主将增伤但受伤提高`,"")}
-      else if(/八门金锁/.test(t.name)){allies.forEach(v=>v.reduce+=0.14);allies[0].first=true;log(0,`${u.name}发动【八门金锁阵】，我军减伤、主将先攻`,"")}
+      if(t.name==="盛气凌敌"){u.shengqi=true;log(0,`${u.name}发动【盛气凌敌】，前2回合敌军2人每回合90%几率缴械`,"ctrl")}
+      else if(t.name==="暂避其锋"){const v=[...allies].sort((a,b)=>a.stats[2]-b.stats[2])[0];v.reducePhys+=0.40;u.reduceMagic+=0.40;log(0,`${u.name}发动【暂避其锋】，${v.name}兵刃减伤、${u.name}谋略减伤`,"")}
+      else if(/抚辑军民/.test(t.name)){allies.slice(0,2).forEach(v=>v.reduce+=0.24);u.healAura=(u.healAura||0)+0.5;log(0,`${u.name}发动【${t.name}】，我军全体减伤`,"")}
+      else if(t.name==="太平道法"){u.activeRateUp+=9;u.crit+=0.28;log(0,`${u.name}发动【太平道法】，主动战法发动概率与奇谋提高`,"")}
+      else if(t.name==="士别三日"){u.evade+=0.30;u.noAttack=3;log(0,`${u.name}发动【士别三日】，获得规避并将在第4回合造成谋略伤害`,"")}
+      else if(t.name==="裸衣血战"){u.combo+=0.90;u.noActive=true;log(0,`${u.name}发动【裸衣血战】，获得连击`,"")}
+      else if(t.name==="藤甲兵"){allies.forEach(v=>{v.reducePhys+=0.24});log(0,`${u.name}发动【藤甲兵】，我军兵刃减伤大增但怕火攻`,"")}
+      else if(/锋矢阵/.test(t.name)){const m=allies[0];m.dmgUp+=0.30;m.reduce-=0.20;allies.slice(1).forEach(v=>{v.dmgUp-=0.15;v.reduce+=0.25});log(0,`${u.name}发动【${t.name}】，主将增伤但受伤提高`,"")}
+      else if(/八门金锁/.test(t.name)){foes.slice(0,2).forEach(v=>v.dmgUp-=0.30);allies[0].first=true;log(0,`${u.name}发动【八门金锁阵】，我军减伤、主将先攻`,"")}
       else if(/三势阵|潜龙阵|雁行阵|鱼鳞阵|形一阵|箕形阵|武锋阵|衡轭阵|长蛇阵/.test(t.name)){allies.forEach(v=>{v.dmgUp+=0.10;v.reduce+=0.06});log(0,`${u.name}发动【${t.name}】，我军增伤减伤`,"")}
+      else if(t.name==="陷阵营"){allies.forEach(v=>{v.stats[1]+=22;v.stats[0]+=22;v.emergency=3});log(0,`${u.name}发动【陷阵营】，我军武力统率+22，前3回合急救`,"")}
+      else if(t.name==="虎豹骑"){allies.forEach(v=>{v.stats[1]+=40;v.assaultRateUp=(v.assaultRateUp||0)+10});log(0,`${u.name}发动【虎豹骑】，我军武力+40，突击发动率+10%`,"")}
       else if(t.type==="兵种"){allies.forEach(v=>{v.dmgUp+=0.08;v.reduce+=0.05});log(0,`${u.name}发动兵种战法【${t.name}】，我军获得强化`,"")}
       else if(/神射|弓腰姬|虎踞鹰扬|锦帆百翎|槊血纵横/.test(t.name)){u.combo+=0.45;u.dmgUp+=0.08;log(0,`${u.name}发动【${t.name}】，获得连击`,"")}
       else if(t.name==="离月"){allies.forEach(v=>v.reduce+=0.10);u.healAura=(u.healAura||0)+1.0;log(0,`${u.name}发动【离月】，我军治疗后减伤叠加`,"")}
@@ -405,6 +421,7 @@ function simulate(cfgA,cfgB,seed){
       else if(t.tag==="heal"){u.healAura=(u.healAura||0)+0.9;log(0,`${u.name}发动【${t.name}】，每回合恢复我军兵力`,"")}
       else if(t.tag==="magic"||t.tag==="dot"){u.magicAura=(u.magicAura||0)+0.48;log(0,`${u.name}发动【${t.name}】，战斗中将持续造成谋略伤害`,"")}
       else if(t.tag==="phys"){u.physAura=(u.physAura||0)+0.30;log(0,`${u.name}发动【${t.name}】，战斗中将持续造成兵刃伤害`,"")}
+      else if(t.name==="神机妙算"){log(0,`${u.name}发动【神机妙算】，敌军发动主动战法时35%几率失败`,"ctrl");u.interrupt=0.35}
       else if(t.tag==="ctrl"){log(0,`${u.name}发动【${t.name}】，敌军主动战法可能被打断`,"ctrl");u.interrupt=0.35}
       else if(t.tag==="debuff"){foes.forEach(v=>v.dmgUp-=0.10);log(0,`${u.name}发动【${t.name}】，敌军造成伤害降低`,"ctrl")}
       else if(t.tag==="none"){log(0,`${u.name}的【${t.name}】为内政战法，战斗中不生效`,"")}
@@ -415,6 +432,8 @@ function simulate(cfgA,cfgB,seed){
   let winner=null;
   for(let round=1;round<=8&&!winner;round++){
     curRound=round;log(round,`【第${round}回合】`,"round");
+    if(round<=2)for(const u of all.filter(x=>x.alive&&x.shengqi)){
+      [...alive(foeOf(u))].sort(()=>rnd()-0.5).slice(0,2).forEach(v=>{if(rnd()<0.9){v.disarm=Math.max(v.disarm,1);log(round,`${u.name}的【盛气凌敌】使${v.name}陷入缴械状态`,"ctrl")}})}
     const order=all.filter(u=>u.alive).sort((a,b)=>((b.first?999:0)+b.stats[3]+rnd()*6)-((a.first?999:0)+a.stats[3]+rnd()*6));
     for(const u of order){
       if(!u.alive)continue;
@@ -423,25 +442,25 @@ function simulate(cfgA,cfgB,seed){
       for(const d of u.dots){if(d.turns>0&&u.alive){hurt(d.src,u,calcDmg(d.src,u,"magic",d.rate),"magic",d.label);d.turns--}}
       u.dots=u.dots.filter(d=>d.turns>0);
       if(!u.alive)continue;
-      if(u.healAura){alive(allyOf(u)).sort((a,b)=>a.hp-b.hp).slice(0,2).forEach(v=>heal(u,v,(u.stats[2]/250)*430*u.healAura,"指挥战法"))}
+      if(u.healAura){alive(allyOf(u)).sort((a,b)=>a.hp-b.hp).slice(0,2).forEach(v=>heal(u,v,(u.stats[2]/250)*430*u.healAura,(u.tacs.find(t=>t.tag==="heal")||u.tacs[0]).name))}
       if(u.magicAura&&round>=2){const foes=alive(foeOf(u));if(foes.length&&rnd()<0.7)hurt(u,foes[Math.floor(rnd()*foes.length)],calcDmg(u,foes[0],"magic",u.magicAura),"magic","自带战法")}
       if(u.physAura&&round>=2){const foes=alive(foeOf(u));if(foes.length&&rnd()<0.7)hurt(u,foes[Math.floor(rnd()*foes.length)],calcDmg(u,foes[0],"phys",u.physAura),"phys","自带战法")}
-      if(u.tacs.some(t=>t.name==="士别三日")&&round===4){const foes=alive(foeOf(u));if(foes.length)hurt(u,foes[0],calcDmg(u,foes[0],"magic",1.6),"magic","士别三日")}
+      if(u.tacs.some(t=>t.name==="士别三日")&&round===4){u.stats[2]+=68;alive(foeOf(u)).forEach(v=>hurt(u,v,calcDmg(u,v,"magic",1.8),"magic","士别三日"))}
       if(u.stun>0){log(round,`${u.name}处于震慑状态，无法行动`,"ctrl");u.stun--;continue}
       // 主动战法
-      for(const t of u.tacs.filter(t=>t.type==="主动")){
+      for(const t of u.noActive?[]:u.tacs.filter(t=>t.type==="主动")){
         if(u.silence>0){log(round,`${u.name}处于计穷状态，无法发动主动战法【${t.name}】`,"ctrl");break}
         const interruptor=alive(foeOf(u)).find(v=>v.interrupt);
         if(rnd()*100<t.rate+u.activeRateUp){
           if(interruptor&&rnd()<interruptor.interrupt){log(round,`${interruptor.name}发动【神机妙算】，${u.name}的【${t.name}】发动失败`,"ctrl");
-            hurt(interruptor,u,calcDmg(interruptor,u,"magic",1.1),"magic","神机妙算")}
+            hurt(interruptor,u,calcDmg(interruptor,u,"magic",interruptor.isMain?1.28:1.0),"magic","神机妙算")}
           else castTactic(u,t);
         }
         if(!A[0].alive||!B[0].alive)break;
       }
       if(!u.alive||!A[0].alive||!B[0].alive)continue;
       // 普通攻击
-      const attacks=1+(u.combo>0&&rnd()<Math.min(u.combo,0.65)?1:0);
+      const attacks=(u.noAttack&&curRound<=u.noAttack)?0:1+(u.combo>0&&rnd()<Math.min(u.combo,0.9)?1:0);
       for(let k=0;k<attacks;k++){
         if(u.disarm>0){log(round,`${u.name}处于缴械状态，无法普通攻击`,"ctrl");break}
         const foes=alive(foeOf(u));if(!foes.length)break;
@@ -459,16 +478,17 @@ function simulate(cfgA,cfgB,seed){
     if(!A[0].alive)winner="敌方"; else if(!B[0].alive)winner="我方";
   }
   curRound=9;
-  if(!winner){
-    const ra=A.reduce((x,u)=>x+Math.max(0,u.hp),0),rb=B.reduce((x,u)=>x+Math.max(0,u.hp),0);
-    const total=cfgA.troops*3;
-    if(Math.abs(ra-rb)>total*0.25){winner=ra>rb?"我方":"敌方";log(9,`【战斗结束】八回合结束，双方主将均未阵亡，${winner}剩余兵力明显更多（${Math.round(Math.max(ra,rb))} 对 ${Math.round(Math.min(ra,rb))}），判${winner}胜利。`,"end")}
-    else{log(9,`【战斗结束】八回合结束，双方主将均未阵亡，损兵接近，平局。`,"end");winner="平局"}
-  }
+  if(!winner){log(9,`【战斗结束】八回合结束，双方主将均未阵亡，平局。`,"end");winner="平局"}
   else log(9,`【战斗结束】${winner==="我方"?"敌方":"我方"}主将兵力为0，无法再战，${winner}胜利！`,"end");
   const remainA=A.reduce((s,u)=>s+Math.max(0,u.hp),0),remainB=B.reduce((s,u)=>s+Math.max(0,u.hp),0);
   log(9,`战损统计：我方剩余兵力 ${Math.round(remainA)}，敌方剩余兵力 ${Math.round(remainB)}`,"end");
-  return{winner,events,units:all,remainA,remainB};
+  log(9,`【战法数值统计】发动次数 / 总伤害 / 总治疗`,"end");
+  for(const u of all){
+    const rows=u.tacs.map(t=>{const st=tacStats[u.side+"|"+u.name+"|"+t.name]||{count:0,dmg:0,heal:0};
+      return`${t.name} 发动${st.count}次 伤害${Math.round(st.dmg)} 治疗${Math.round(st.heal)}`}).join("；");
+    log(9,`${u.side}${u.name}：${rows}`,"end");
+  }
+  return{winner,events,units:all,remainA,remainB,tacStats};
 }
 // ===== 界面 =====
 const $=id=>document.getElementById(id);
