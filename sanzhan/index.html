@@ -199,32 +199,36 @@ for(const type in TAC_RAW)for(const name of TAC_RAW[type].split(" ")){
   TACTICS.push({name,type,rate,tag,power});
 }
 const tacByName={};TACTICS.forEach(t=>tacByName[t.name]=t);
-// ===== 兵书（四大体系：主兵书+副兵书）=====
+const INNATE=new Set(HEROES.map(h=>h.innate));
+const SELECTABLE=TACTICS.filter(t=>!INNATE.has(t.name)||t.type==="兵种"||t.type==="阵法");
+// ===== 兵书（六大体系：作战/虚实/军形/九变/始计/用间，主兵书+副兵书）=====
 const BOOKS={
-"作战":{main:["一鼓作气","胜而益强","不勇则死","奇正相生"],sub:["蛮勇非勇","执锐","文韬","分险","武略","藏刀","胜战"]},
-"虚实":{main:["后发先至","以治击乱","攻其不备","谋定后动","顺应天时","大谋不谋","疾战突围"],sub:["鬼谋","妙算","将威","神机","占下","合变"]},
-"军形":{main:["示敌以弱","严阵以待","惜兵爱民","避其锐气","三里而还"],sub:["守而有道","无战而胜","守势","静心","铁甲","刚柔","防备","勇毅"]},
-"九变":{main:["临敌不乱","无功而励","诱敌之策","分而疾战"],sub:["援其必攻","散仙","掩虚","速战","驰援","励军","救主","百战"]}};
+"作战":{main:["奇正相生","胜而益强","不勇则死","一鼓作气","蛮勇非勇"],sub:["武略","胜战","执锐","藏刀","分险","文韬"]},
+"虚实":{main:["后发先至","顺天应时","疾战突围","以治击乱","攻其不备","大谋不谋","谋定后动"],sub:["鬼谋","神机","占卜","妙算","将威","合变"]},
+"军形":{main:["严阵以待","避其锐气","三里而还","惜兵爱民"],sub:["守而有道","无战而胜","守势","静心","铁甲","刚柔","防备","勇毅"]},
+"九变":{main:["援其必攻","无功而励","临敌不乱","诱敌之策","分而疾战","示敌以弱"],sub:["厉军","百战","掩虚","速战","驰援","救主","散仙"]},
+"始计":{main:["洞若观火","乐善好施","枕戈坐甲","三军之众","神清气净","应机立断"],sub:["久战","远谋","锐利","归心","锤炼","统军"]},
+"用间":{main:["审时度势","兵行诡道","以直报怨","以退为进","千里疾行","出奇制胜"],sub:["开阖","仙姿","持重","精准","善战","分利"]}};
 const BOOK_DESC={"一鼓作气":"突击战法伤害提高，随后递减","胜而益强":"普攻后概率恢复兵力","不勇则死":"第5回合起概率连击","奇正相生":"每回合概率连击",
 "蛮勇非勇":"智力提高（按武力比例）","执锐":"造成伤害提高3%","文韬":"谋略伤害提高","分险":"发动突击后受伤降低","武略":"普攻伤害提高8%","藏刀":"未学主动战法时武力提高","胜战":"第2回合获得破阵",
-"后发先至":"准备战法获得先手","以治击乱":"对控制中敌人增伤12%","攻其不备":"对兵力最高敌人增伤14%","谋定后动":"瞬发主动变准备、伤害大增","顺应天时":"持续状态概率延长","大谋不谋":"发动主动概率叠奇谋会心","疾战突围":"准备自带战法概率跳过准备",
-"鬼谋":"主动战法伤害提高4.5%","妙算":"发动主动后智力提高","将威":"会心奇谋概率提高","神机":"首回合先攻","占下":"每回合随机减伤一种","合变":"未发动主动时受伤降低",
+"后发先至":"准备战法获得先手","以治击乱":"对控制中敌人增伤12%","攻其不备":"对兵力最高敌人增伤14%","谋定后动":"瞬发主动变准备、伤害大增","顺天应时":"持续状态概率延长","大谋不谋":"发动主动概率叠奇谋会心","疾战突围":"准备自带战法概率跳过准备",
+"鬼谋":"主动战法伤害提高4.5%","妙算":"发动主动后智力提高","将威":"会心奇谋概率提高","神机":"首回合先攻","占卜":"每回合随机减伤一种","合变":"未发动主动时受伤降低",
 "示敌以弱":"前4回合减伤输出、后段主动概率提高","严阵以待":"前2回合为友军分担伤害","惜兵爱民":"受治疗概率提高","避其锐气":"主将前2回合规避","三里而还":"第3回合反击",
 "守而有道":"受谋略伤害降低","无战而胜":"造成控制后受伤降低","守势":"前3回合受伤降低5%","静心":"受主动战法伤害降低7%","铁甲":"受普攻突击伤害降低6%","刚柔":"未学主动战法时受伤降低","防备":"受伤降低3%","勇毅":"受克制兵种伤害降低15%",
 "临敌不乱":"第4回合清除友军负面","无功而励":"被控制时恢复兵力","诱敌之策":"自身受伤提高、友军增伤","分而疾战":"受伤降低",
-"援其必攻":"治疗最低友军时使其减伤","散仙":"6%规避","掩虚":"自身兵力最低时受伤降低","速战":"速度提高16","驰援":"首回合援护友军","励军":"随机友军增伤3%","救主":"主将受伤降低、自身受伤提高","百战":"自带战法发动概率提高3%"};
+"援其必攻":"治疗最低友军时使其减伤","洞若观火":"受属性降低时概率免疫","乐善好施":"治疗概率大幅提升","枕戈坐甲":"第2-6回合概率获得抵御","三军之众":"第2-4回合获得急救","神清气净":"累计受控后清除友军负面","应机立断":"每回合首次造成伤害提升","久战":"获得攻心和倒戈","远谋":"持续状态伤害提升","锐利":"突击战法发动率提升","归心":"准备战法发动率提升","锤炼":"受持续状态伤害降低","统军":"统率提升20","审时度势":"受伤提升、治疗提升","兵行诡道":"第2回合双方单体伤害大降","以直报怨":"受控时概率反击兵刃伤害","以退为进":"减伤但逐回合递减","千里疾行":"武智大降、突击发动率大升","出奇制胜":"伤害大降、自带主动发动率大升","开阖":"发动主动后受伤降低","仙姿":"武力智力按魅力提升","持重":"第4、5回合免疫混乱","精准":"第2、3回合必中","善战":"每次造成伤害后增伤叠加","分利":"受兵刃/谋略伤害后统/智提升","散仙":"6%规避","掩虚":"自身兵力最低时受伤降低","速战":"速度提高16","驰援":"首回合援护友军","厉军":"随机友军增伤3%","救主":"主将受伤降低、自身受伤提高","百战":"自带战法发动概率提高3%"};
 // ===== 阵容预设 =====
 function slot(hero,t1,t2,book,main,sub,add){return{hero,tacs:[t1,t2],book,main,sub,red:0,add:add||"auto"}}
 const PRESETS=[
 {name:"麒麟弓",troop:"弓",slots:[slot("姜维","夺魂挟魄","杯蛇鬼车","虚实","攻其不备","鬼谋","智"),slot("庞统","太平道法","士别三日","虚实","后发先至","鬼谋","智"),slot("诸葛亮","暂避其锋","刮骨疗毒","九变","临敌不乱","救主","智")]},
 {name:"魏法骑",troop:"骑",slots:[slot("曹操","暂避其锋","刮骨疗毒","军形","严阵以待","守势","统"),slot("程昱","太平道法","士别三日","虚实","后发先至","鬼谋","智"),slot("贾诩","伪书相间","士别三日","虚实","以治击乱","鬼谋","智")]},
 {name:"吴枪",troop:"枪",slots:[slot("孙尚香","裸衣血战","一骑当千","作战","一鼓作气","武略","武"),slot("凌统","卧薪尝胆","横扫千军","作战","一鼓作气","执锐","武"),slot("周泰","盛气凌敌","虎豹骑","军形","严阵以待","防备","统")]},
-{name:"桃园盾",troop:"盾",slots:[slot("刘备","暂避其锋","陷阵营","九变","临敌不乱","援其必攻","智"),slot("关羽","横扫千军","威谋靡亢","虚实","以治击乱","鬼谋","武"),slot("张飞","盛气凌敌","横扫千军","虚实","以治击乱","鬼谋","武")]},
+{name:"桃园盾",troop:"盾",slots:[slot("刘备","暂避其锋","陷阵营","九变","援其必攻","厉军","智"),slot("关羽","横扫千军","威谋靡亢","虚实","以治击乱","鬼谋","武"),slot("张飞","盛气凌敌","横扫千军","虚实","以治击乱","鬼谋","武")]},
 {name:"虎臣弓",troop:"弓",slots:[slot("太史慈","当锋摧决","折冲御侮","作战","一鼓作气","武略","武"),slot("甘宁","避其锐气","万箭齐发","作战","一鼓作气","执锐","武"),slot("周泰","盛气凌敌","虎豹骑","军形","严阵以待","防备","统")]},
 {name:"五谋臣",troop:"骑",slots:[slot("SP荀彧","暂避其锋","刮骨疗毒","九变","临敌不乱","救主","智"),slot("SP郭嘉","夺魂挟魄","杯蛇鬼车","虚实","攻其不备","鬼谋","智"),slot("贾诩","伪书相间","士别三日","虚实","以治击乱","鬼谋","智")]},
 {name:"社稷弓",troop:"弓",slots:[slot("SP周瑜","夺魂挟魄","刮骨疗毒","虚实","攻其不备","鬼谋","智"),slot("陆逊","太平道法","风助火势","虚实","后发先至","鬼谋","智"),slot("程普","抚辑军民","草船借箭","军形","严阵以待","守势","统")]},
 {name:"皇马枪",troop:"枪",slots:[slot("SP马超","裸衣血战","当锋摧决","作战","一鼓作气","武略","武"),slot("SP皇甫嵩","盛气凌敌","草船借箭","军形","严阵以待","防备","统"),slot("许攸","暂避其锋","刮骨疗毒","九变","临敌不乱","救主","智")]},
-{name:"太尉盾",troop:"盾",slots:[slot("司马懿","士别三日","用武通神","虚实","攻其不备","鬼谋","智"),slot("曹操","藤甲兵","暂避其锋","军形","严阵以待","守势","统"),slot("满宠","御敌屏障","刮骨疗毒","九变","临敌不乱","援其必攻","智")]},
+{name:"太尉盾",troop:"盾",slots:[slot("司马懿","士别三日","用武通神","虚实","攻其不备","鬼谋","智"),slot("曹操","藤甲兵","暂避其锋","军形","严阵以待","守势","统"),slot("满宠","御敌屏障","刮骨疗毒","九变","援其必攻","厉军","智")]},
 {name:"吴骑",troop:"骑",slots:[slot("孙尚香","裸衣血战","一骑当千","作战","一鼓作气","武略","武"),slot("凌统","卧薪尝胆","横扫千军","作战","一鼓作气","执锐","武"),slot("周泰","盛气凌敌","虎豹骑","军形","严阵以待","防备","统")]}];
 // 避其锐气是兵书不是战法，修正虎臣弓甘宁
 PRESETS[4].slots[1].tacs=["破阵摧坚","万箭齐发"];
@@ -356,7 +360,7 @@ function simulate(cfgA,cfgB,seed){
     log(0,`${u.side}${u.isMain?"主将":"副将"}${u.name}：${u.faction} · ${u.apt}适性 · 面板统${u.rawStats[0]} 武${u.rawStats[1]} 智${u.rawStats[2]} 速${u.rawStats[3]} → 准备回合统${u.stats[0]} 武${u.stats[1]} 智${u.stats[2]} 速${u.stats[3]} · 兵力${u.maxHp}`,"");
     // 兵书
     const bm=u.bookMain,bs=u.bookSub;
-    if(bs==="执锐"||bs==="励军")u.dmgUp+=0.03; if(bs==="武略")u.dmgUp+=0.04;
+    if(bs==="执锐"||bs==="厉军")u.dmgUp+=0.03; if(bs==="武略")u.dmgUp+=0.04;
     if(bs==="鬼谋"||bs==="文韬")u.dmgUp+=0.045; if(bs==="将威")u.crit+=0.03;
     if(bs==="防备"||bs==="分而疾战")u.reduce+=0.03; if(bs==="守势")u.reduce+=0.05;
     if(bs==="静心")u.reduce+=0.04; if(bs==="铁甲")u.reducePhys+=0.06; if(bs==="守而有道")u.reduceMagic+=0.04;
@@ -367,6 +371,13 @@ function simulate(cfgA,cfgB,seed){
     if(bm==="严阵以待")u.reduce+=0.05; if(bm==="避其锐气"&&u.isMain)u.evade+=0.10;
     if(bm==="诱敌之策"){u.reduce-=0.08;allyOf(u).forEach(v=>{if(v!==u)v.dmgUp+=0.05})}
     if(bm==="示敌以弱")u.activeRateUp+=4;
+    if(bm==="应机立断")u.dmgUp+=0.06; if(bm==="枕戈坐甲")u.evade+=0.08;
+    if(bm==="乐善好施"||bm==="审时度势")u.healUp=(u.healUp||0)+0.12;
+    if(bm==="以退为进")u.reduce+=0.08; if(bm==="出奇制胜"){u.dmgUp-=0.2;u.activeRateUp+=10}
+    if(bm==="千里疾行"){u.stats[1]=Math.round(u.stats[1]*0.5);u.stats[2]=Math.round(u.stats[2]*0.5);u.assaultRateUp=(u.assaultRateUp||0)+15}
+    if(bs==="统军")u.stats[0]+=20; if(bs==="锐利")u.assaultRateUp=(u.assaultRateUp||0)+2;
+    if(bs==="归心"||bs==="远谋")u.dmgUp+=0.03; if(bs==="锤炼"||bs==="开阖")u.reduce+=0.03;
+    if(bs==="久战"||bs==="善战")u.dmgUp+=0.03; if(bs==="精准")u.crit+=0.03;
     log(0,`${u.name}兵书【${u.book}】${bm}＋${bs}已生效`,"");
     // 指挥/被动/阵法/兵种战法
     for(const t of u.tacs){
@@ -457,6 +468,11 @@ try{state=JSON.parse(localStorage.getItem("sanzhan-state"))||defaultState()}catc
 if(!state.my||!state.foe)state=defaultState();
 let speed=450,playing=false,skipFlag=false,lastLogText="";
 function save(){try{localStorage.setItem("sanzhan-state",JSON.stringify(state))}catch(e){}}
+for(const side of["my","foe"])for(const sl of state[side].slots){
+  if(!BOOKS[sl.book])sl.book="虚实";
+  if(!BOOKS[sl.book].main.includes(sl.main))sl.main=BOOKS[sl.book].main[0];
+  if(!BOOKS[sl.book].sub.includes(sl.sub))sl.sub=BOOKS[sl.book].sub[0];
+}
 function cfgOf(side){const c=state[side];return{troop:c.troop,troops:c.troops,morale:c.morale,slots:c.slots}}
 function cardHTML(u,hp){
   const pct=Math.max(0,hp/u.maxHp*100);
@@ -526,20 +542,20 @@ function renderAll(){renderCards();renderEditor()}
 let picker=null;
 function openPicker(kind,slotIdx,tacIdx){
   picker={kind,slotIdx,tacIdx,filter:kind==="hero"?"全部":"主动"};
-  $("modalTitle").textContent=kind==="hero"?"选择武将（共"+HEROES.length+"位）":"选择战法（共"+TACTICS.length+"个）";
+  $("modalTitle").textContent=kind==="hero"?"选择武将（共"+HEROES.length+"位）" :"选择战法（可装"+SELECTABLE.length+"个，不含武将自带）";
   $("modalSearch").value="";$("modal").classList.add("open");renderPicker();
 }
 function renderPicker(){
   const q=$("modalSearch").value.trim();
   const filters=picker.kind==="hero"?["全部","魏","蜀","吴","群","汉"]:["主动","突击","指挥","被动","阵法","兵种","内政"];
-  $("modalFilters").innerHTML=filters.map(f=>{const n=picker.kind==="hero"?"":` ${TACTICS.filter(t=>t.type===f).length}`;return`<button data-f="${f}" class="${picker.filter===f?"on":""}">${picker.kind==="hero"?f:f+"战法"+n}</button>`}).join("");
+  $("modalFilters").innerHTML=filters.map(f=>{const n=picker.kind==="hero"?"":` ${SELECTABLE.filter(t=>t.type===f).length}`;return`<button data-f="${f}" class="${picker.filter===f?"on":""}">${picker.kind==="hero"?f:f+"战法"+n}</button>`}).join("");
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{picker.filter=b.dataset.f;renderPicker()});
   let items;
   if(picker.kind==="hero"){
     items=HEROES.filter(h=>(picker.filter==="全部"||h.faction===picker.filter)&&(!q||h.name.includes(q)||h.innate.includes(q)));
     $("modalList").innerHTML=items.map(h=>{const st=baseStats(h);return`<button class="item" data-pick="${h.name}"><span><b>${h.name}</b> <small>${h.faction}国 · ${h.apt||"内政"}<br>统${st[0]} 武${st[1]} 智${st[2]} 速${st[3]}</small></span><small>自带【${h.innate}】</small></button>`}).join("")||"<div class='note'>没找到</div>";
   }else{
-    items=TACTICS.filter(t=>t.type===picker.filter&&(!q||t.name.includes(q)));
+    items=SELECTABLE.filter(t=>t.type===picker.filter&&(!q||t.name.includes(q)));
     $("modalList").innerHTML=(items.length?`<div class="note" style="font-size:15px;color:#ffd98a;margin:4px 0 8px">【${picker.filter}战法】共${items.length}个，点一个装上</div>`:"")+items.map(t=>`<button class="item" data-pick="${t.name}"><span><b>${t.name}</b></span><small>${t.type} · 发动${t.rate}%</small></button>`).join("")||"<div class='note'>没找到</div>";
   }
   document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
@@ -560,7 +576,7 @@ $("btnSwap").onclick=()=>{const t=state.my;state.my=state.foe;state.foe=t;save()
 $("btnReset").onclick=()=>{state=defaultState();save();renderAll();$("result").style.display="none";$("batchOut").innerHTML=""};
 $("btnRandom").onclick=()=>{
   const shuffled=[...HEROES].filter(h=>h.apt).sort(()=>Math.random()-0.5).slice(0,3);
-  const tacPool=TACTICS.filter(t=>["主动","指挥","被动"].includes(t.type));
+  const tacPool=SELECTABLE.filter(t=>["主动","指挥","被动"].includes(t.type));
   const books=Object.keys(BOOKS);
   state.foe.slots=shuffled.map(h=>{const bk=books[Math.floor(Math.random()*4)];
     return slot(h.name,tacPool[Math.floor(Math.random()*tacPool.length)].name,tacPool[Math.floor(Math.random()*tacPool.length)].name,bk,BOOKS[bk].main[0],BOOKS[bk].sub[0])});
@@ -612,7 +628,7 @@ document.querySelectorAll("[data-batch]").forEach(b=>b.onclick=()=>{
   <div class="note">场均伤害：${Object.entries(dealt).map(([k,v])=>k+" "+Math.round(v)).join("；")}</div></div>`;
   $("batchOut").scrollIntoView({behavior:"smooth",block:"center"});
 });
-$("counts").textContent=`${HEROES.length}位武将 · ${TACTICS.length}个战法 · 全兵书 · 配将模拟战报`;
+$("counts").textContent=`${HEROES.length}位武将 · ${SELECTABLE.length}个可装战法 · 六类兵书 · 配将模拟战报`;
 renderPresets();renderAll();
 if(typeof module!=="undefined")module.exports={HEROES,TACTICS,simulate,PRESETS,BOOKS};
 </script></body></html>
