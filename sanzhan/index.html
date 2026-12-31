@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>三战模拟大师</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#171310;color:#f3e9d2}
+.wrap{max-width:760px;margin:0 auto;padding:10px 10px 90px}
+h1{font-size:26px;margin:8px 0 2px;letter-spacing:4px;color:#e8c476;text-align:center}
+.sub{text-align:center;color:#b8a888;font-size:12px;margin-bottom:10px}
+.panel{background:linear-gradient(180deg,#2a2118,#211a13);border:1px solid #57452c;border-radius:14px;padding:10px;margin:10px 0}
+.ptitle{font-weight:700;color:#e8c476;margin-bottom:8px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{border:1px solid #7a6238;background:#3a2d1c;color:#f3e9d2;border-radius:10px;padding:9px 12px;font-size:14px;cursor:pointer}
+button:active{transform:scale(.97)}
+button.on{background:#a67c2e;color:#fff;border-color:#e8c476}
+.big{background:linear-gradient(180deg,#b03a2e,#7e241b);border-color:#e08a7a;font-size:18px;font-weight:800;padding:14px 20px;flex:1}
+.gold{background:linear-gradient(180deg,#c49a3f,#8a6a24);color:#fff;font-weight:700}
+.vs{display:grid;grid-template-columns:1fr 34px 1fr;gap:6px;align-items:stretch}
+.vsmark{display:flex;align-items:center;justify-content:center;font-weight:900;color:#e8c476;font-size:18px}
+.teambox{border-radius:12px;padding:7px;background:#1d1712;border:1px solid #4a3a26}
+.teambox.foe{border-color:#6e3530}
+.tname{font-size:13px;font-weight:700;margin-bottom:6px}
+.gcard{display:flex;gap:7px;background:#2e2417;border:1px solid #57452c;border-radius:10px;padding:6px;margin:6px 0;position:relative;overflow:hidden}
+.gcard.dead{opacity:.45;filter:grayscale(.8)}
+.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000}
+.f魏{background:linear-gradient(160deg,#2e5f8a,#173a57)}.f蜀{background:linear-gradient(160deg,#3f7d4e,#1e4a2a)}
+.f吴{background:linear-gradient(160deg,#a83a32,#631d18)}.f群{background:linear-gradient(160deg,#7a4a8a,#452457)}
+.f汉{background:linear-gradient(160deg,#b08a3e,#6e521f)}
+.ginfo{flex:1;min-width:0}
+.gname{font-weight:700;font-size:15px}
+.tag{font-size:11px;color:#d8c49a;border:1px solid #7a6238;border-radius:20px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.hpbar{height:9px;background:#120e0a;border-radius:6px;overflow:hidden;margin-top:4px}
+.hpfill{height:100%;background:linear-gradient(90deg,#7fbf4d,#b5d94e);transition:width .45s}
+.hpnum{font-size:11px;color:#cbbd97;margin-top:2px}
+.dmg{position:absolute;right:8px;top:4px;font-weight:900;color:#ff6b57;text-shadow:0 1px 2px #000;animation:float 1s forwards;pointer-events:none}
+.dmg.heal{color:#8fe06a}
+@keyframes float{to{transform:translateY(-22px);opacity:0}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chips button{white-space:nowrap;font-size:13px;padding:7px 10px}
+.slot{border:1px solid #57452c;border-radius:12px;padding:9px;margin:8px 0;background:#241c13}
+.slothead{display:flex;gap:8px;align-items:center}
+.slothead .gname{font-size:17px}
+.stats{font-size:12px;color:#cbbd97;margin:5px 0;line-height:1.7}
+.tacrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tac{flex:1;min-width:100px;text-align:left;font-size:13px}
+.tac small{display:block;color:#c9b586;font-size:11px;margin-top:2px}
+select,input[type=search]{background:#171310;color:#f3e9d2;border:1px solid #7a6238;border-radius:9px;padding:8px;font-size:14px}
+input[type=range]{flex:1;accent-color:#c49a3f}
+.log{background:#120e0a;border:1px solid #4a3a26;border-radius:12px;padding:10px;height:340px;overflow-y:auto;font-size:13.5px;line-height:1.75}
+.log .round{color:#e8c476;font-weight:800;margin-top:10px;border-top:1px dashed #57452c;padding-top:7px}
+.log .prep{color:#9fc7e8;font-weight:800}
+.log .hurt{color:#ff9a86}.log .heal{color:#9fe08a}.log .ctrl{color:#d8a7e8}.log .end{color:#ffd76a;font-weight:900;font-size:15px}
+.result{text-align:center;font-size:20px;font-weight:900;padding:8px;display:none}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.bar-row .nm{width:86px;text-align:right}
+.bar-track{flex:1;height:14px;background:#120e0a;border-radius:7px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#c49a3f,#e8c476)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;z-index:50;padding:14px}
+.modal.open{display:flex;flex-direction:column}
+.sheet{background:#241c13;border:1px solid #7a6238;border-radius:16px;max-width:720px;width:100%;margin:auto;max-height:92vh;display:flex;flex-direction:column;padding:12px}
+.list{overflow-y:auto;margin-top:8px}
+.item{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin:5px 0;align-items:center}
+.item small{color:#c9b586}
+.note{font-size:12px;color:#a5936f;line-height:1.7}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+.stepper{display:inline-flex;gap:4px;align-items:center}.stepper button{padding:4px 10px}
+</style></head><body><div class="wrap">
+<h1>三战模拟大师</h1>
+<div class="sub" id="counts">配将 · 战法 · 兵书 · 战报模拟</div>
+
+<div class="panel"><div class="ptitle">战场</div><div class="vs">
+<div class="teambox"><div class="tname" style="color:#9fc7e8">我方 <span id="myTroop"></span></div><div id="myCards"></div></div>
+<div class="vsmark">VS</div>
+<div class="teambox foe"><div class="tname" style="color:#ff9a86">敌方 <span id="foeTroop"></span></div><div id="foeCards"></div></div>
+</div>
+<div class="result" id="result"></div>
+<div class="row" style="margin-top:10px">
+<button class="big" id="btnFight">开始模拟</button>
+<button id="btnSkip" style="display:none">跳过动画</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button class="gold" data-batch="100">批量模拟 100 场</button>
+<button class="gold" data-batch="500">500 场</button>
+<button class="gold" data-batch="1000">1000 场</button>
+</div>
+<div id="batchOut"></div>
+</div>
+
+<div class="panel"><div class="ptitle">主流阵容（一键上阵到当前编辑方）</div>
+<div class="chips" id="presets"></div>
+<div class="row" style="margin-top:6px">
+<button id="btnSwap">交换双方</button><button id="btnRandom">随机敌军</button>
+<button id="btnCopy">复制阵容文字</button><button id="btnReset">恢复默认</button>
+</div></div>
+
+<div class="panel">
+<div class="seg"><button id="tabMy" class="on">编辑我方</button><button id="tabFoe">编辑敌方</button></div>
+<div class="row" style="margin-top:10px"><span>兵种</span><span class="seg" id="troopSeg" style="flex:1"></span></div>
+<div class="row" style="margin-top:8px"><span>单将兵力</span><input type="range" id="troops" min="3000" max="10000" step="500"><b id="troopsVal"></b></div>
+<div class="row" style="margin-top:4px"><span>士气</span><input type="range" id="morale" min="0" max="100" step="1"><b id="moraleVal"></b></div>
+<div id="slots"></div>
+<div class="note">点武将名换将，点战法换战法。红度、加点、兵书都在每名武将下面选，改完自动保存，下次打开还在。</div>
+</div>
+
+<div class="panel"><div class="ptitle">战报</div>
+<div class="row" style="margin-bottom:8px"><span>播放速度</span>
+<span class="seg" id="speedSeg"><button data-s="900">慢</button><button data-s="450" class="on">正常</button><button data-s="160">快</button></span>
+<button id="btnCopyLog">复制战报</button></div>
+<div class="log" id="log"><div class="note">配好阵容后点「开始模拟」，这里会按准备回合、第1～8回合逐条出战报。</div></div>
+<div id="dmgStats"></div>
+</div>
+
+<div class="note" style="padding:0 4px">说明：武将、战法、兵书名单按网上公开资料收录；结算按三战公开规则算——准备回合生效指挥/被动/阵法/兵种战法，兵种适性S=120%、A=100%、B=80%、C=70%，枪克骑、骑克盾、盾克弓、弓克枪，速度决定行动顺序，主动→普攻→突击，打满8回合主将未阵亡判平局，伤害用公开公式（属性差/150+1）×兵力系数×伤害率并带浮动。官方完整公式和每个战法的隐藏细节没有公开，所以结果是高仿真估算，不能保证和游戏内每一场完全一样；批量胜率比单场更能看强弱。本页为玩家自制模拟，非官方。</div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet">
+<div class="row"><b id="modalTitle" style="flex:1;font-size:16px"></b><button id="modalClose">关闭</button></div>
+<input type="search" id="modalSearch" placeholder="搜索名字…" style="margin-top:8px">
+<div class="chips" id="modalFilters" style="margin-top:8px"></div>
+<div class="list" id="modalList"></div>
+</div></div>
+
+<script>
+"use strict";
+// ===== 武将库（162位，阵营/兵种适性S/自带战法）=====
+const HERO_RAW={
+"魏":"马钧|天下名巧|器S 陈群|清流雅望| 钟会|精练策数|弓S骑A 郭嘉|十胜十败|骑S盾A 郝昭|金城汤池|盾S器S 邓艾|暗渡陈仓|枪S器S 贾诩|神机莫测|骑S弓S 许褚|虎痴|盾S枪S 荀攸|十二奇策|骑S弓S 荀彧|王佐之才| 程昱|十面埋伏|骑S弓A 甄姬|花容月貌| 王异|至柔动刚|弓S骑A 王双|震骇四境|盾S骑A 王元姬|垂心万物|枪S骑A 满宠|镇扼防拒|盾S骑A 曹纯|虎豹骑|骑S 曹植|七步成诗| 曹操|乱世奸雄|骑S盾S 曹仁|固若金汤|盾S骑A 曹丕|戮力上国|弓S骑A 徐晃|长驱直入|盾S骑A 张郃|大戟士|盾S枪S 张辽|陷阵突袭|骑S枪S 张春华|沉断机谋|骑A盾A 庞德|抬棺决战|弓S骑A 夏侯霸|急袭|骑S弓A 夏侯渊|将行其疾|骑S弓S 夏侯惇|刚烈不屈|骑S盾S 司马懿|鹰视狼顾|盾S枪S 刘晔|料事如神| 典韦|古之恶来|盾S枪A 于禁|持军毅重|盾S骑A 乐进|临战先登|骑S枪S SP郭嘉|经天纬地|骑S盾A SP许褚|虎侯|盾S枪S SP荀彧|机鉴先识|骑S弓A SP曹真|渊然难测|骑S盾S SP庞德|死战不退|弓S骑A SP刘晔|计定谋决|骑S弓S SP典韦|舍身救主|盾S枪A SP乐进|同战身先|骑S枪S 曹真|屠几上肉|骑A盾A",
+"蜀":"黄月英|工神|器S水A 黄忠|百步穿杨|盾S弓S 魏延|奇兵间道|盾S枪S 马超|槊血纵横|骑S枪S 马岱|密计诛逆|骑S盾S 马云禄|鸱苕凤姿|骑S枪A 陈到|白毦兵|枪S 赵云|一身是胆|骑S枪S 诸葛亮|神机妙算|弓S枪S 蒋琬|克遵画一|弓S器S 王平|无当飞军|弓S 法正|以逸待劳|盾S弓A 徐庶|处兹不惑|骑S弓A 张飞|燕人咆哮|盾S枪S 张苞|枪舞如风|枪S骑A 张星彩|星彩|盾S骑A 张姬|奋矛英姿|枪S骑A 廖化|诈降| 庞统|连环计|弓S枪A 姜维|义胆雄心|骑S弓S 刘备|仁德载世|骑S盾S 关银屏|将门虎女|骑S枪S 关羽|威震华夏|骑S盾S 关兴|刀出如霆|枪S骑A 伊籍|才辩机捷|骑S枪A 严颜|誓守无降|弓S盾A SP黄月英|蕙质兰心|器S水A SP黄忠|定军斩将|盾S弓S SP诸葛亮|锦囊妙计|弓S枪S SP法正|虚实奇谋|盾S弓A SP关羽|水淹七军|骑S盾S 马谡|才器过人| 周仓|矢志不移|骑A盾A",
+"吴":"黄盖|苦肉计|弓S水S 鲁肃|济贫好施|弓S盾A 马忠|暗箭难防|弓S盾A 陆逊|火烧连营|弓S水S 陆抗|校胜帷幄|弓S器S 诸葛恪|挥兵谋胜|枪S弓A 程普|勇烈持重|枪S水S 甘宁|锦帆百翎|弓S枪S 张纮|奇施经略|器A 张昭|功勋克举| 小乔|天香|水A 孙策|江东小霸王|骑S枪S 孙权|坐断东南|骑S弓S 孙尚香|弓腰姬|骑S弓S 孙坚|江东猛虎|盾S水S 太史慈|神射|骑S弓S 大乔|国色|水A 周瑜|神火计|弓S水S 周泰|肉身铁壁|骑S盾S 吕蒙|白衣渡江|弓S枪S 凌统|国士将风|骑S水S 丁奉|短兵相见|弓S骑A SP步练师|淑懿之德|弓S器A SP孙坚|奉令平虏|盾S弓S SP周瑜|江天长焰|弓S水S SP吕蒙|溯江摇橹|弓S枪S 韩当|左右开弓|骑A弓A 阚泽|放火| 蒋钦|天降火雨|骑A弓A 步练师|细致入微|弓A 朱然|毒气|弓A 徐盛|疑城|盾A",
+"群":"麹义|先登死士|弓S 高顺|陷阵营|盾S器S 高览|振军击营|枪S骑A 马腾|西凉铁骑|骑S 颜良|勇冠三军|枪S骑A 陈宫|百计多谋|弓S骑A 邹氏|顾盼生姿| 许攸|傲睨王侯|骑A盾A 袁术|符命自立|骑S弓S 董白|云聚影从| 祝融夫人|火神英风|骑S盾A 田丰|竭忠尽智|盾S骑A 沮授|监统震军|盾S弓S 李儒|鸩毒|骑S弓A 朵思大王|毒泉拒蜀|骑S盾S 木鹿大王|象兵|骑S枪A 文丑|登锋陷阵|弓S骑A 张角|五雷轰顶|盾S弓S 左慈|金丹秘术| 孟获|南蛮渠魁|骑S盾S 吕玲绮|狮子奋迅|骑S弓S 吕布|天下无双|骑S弓S 司马徽|水镜先生| 华雄|搦战群雄|骑S枪A 公孙瓒|白马义从|骑S弓S 兀突骨|藤甲兵|骑S盾S 于吉|兴云布雨| SP马超|威武并昭|骑S枪S SP袁绍|高橹连营|弓S器S SP张梁|聚石成金|枪S盾A SP张宝|飞沙走石|盾S器S SP公孙瓒|白马镇北|骑S弓S 韩遂|暗藏玄机|骑A 袁谭|青州兵|骑A 朱儁|镇压黄巾|弓S器A 张鲁|养马有道| 张任|落凤|弓S 刘表|争分夺秒|",
+"汉":"貂蝉|闭月| 袁绍|累世立名|弓S器S 蔡邕|晓知良木| 蔡文姬|胡笳余音| 董卓|酒池肉林|盾S弓S 张让|窃幸乘宠|盾S弓A 华佗|青囊| 刘焉|固境恩民|弓S 何氏|帷内擅权| SP貂蝉|离月|弓S SP董卓|权僭九鼎|盾S弓S SP皇甫嵩|扶危定倾|枪S器S SP潘凤|奋斧争先|骑S枪A SP朱儁|围师必阙|弓S器A SP曹操|承天靖世|骑S弓S SP卢植|国之桢干|弓S器S"};
+// 50级面板近似值 [统,武,智,速]（核心武将按公开面板，其余按定位生成）
+const STATS={"曹操":[234,138,188,123],"诸葛亮":[216,58,250,64],"关羽":[199,231,131,139],"周瑜":[178,94,227,75],
+"SP周瑜":[185,96,235,82],"陆逊":[172,69,238,72],"司马懿":[205,63,232,66],"刘备":[196,108,172,88],"孙权":[188,142,178,104],
+"吕布":[196,262,38,118],"赵云":[192,228,118,142],"张飞":[188,238,42,96],"马超":[176,244,52,152],"SP马超":[184,252,60,158],
+"姜维":[186,188,196,112],"庞统":[158,52,242,68],"贾诩":[168,48,228,74],"程昱":[162,58,234,70],"郭嘉":[164,44,222,92],
+"SP郭嘉":[170,48,230,96],"SP荀彧":[176,36,238,88],"荀彧":[168,42,224,80],"太史慈":[176,216,96,138],"甘宁":[168,224,88,146],
+"孙尚香":[164,226,104,150],"凌统":[182,196,92,148],"周泰":[224,178,56,84],"程普":[206,168,128,78],"鲁肃":[188,72,214,84],
+"吕蒙":[186,172,184,98],"SP吕蒙":[192,178,192,102],"夏侯渊":[168,222,78,158],"张辽":[178,218,102,144],"许褚":[202,232,36,76],
+"典韦":[208,228,34,72],"张角":[176,58,236,66],"左慈":[184,44,208,70],"于吉":[172,40,218,64],"华佗":[158,36,204,72],
+"蔡文姬":[162,38,196,78],"貂蝉":[150,52,202,96],"SP貂蝉":[162,58,214,108],"关银屏":[178,222,84,132],"魏延":[182,214,92,108],
+"黄忠":[184,220,76,92],"SP黄忠":[190,228,82,96],"法正":[186,64,216,84],"SP法正":[194,70,224,90],"徐庶":[176,96,218,94],
+"郝昭":[216,142,148,62],"满宠":[204,118,176,68],"SP皇甫嵩":[202,196,132,86],"SP朱儁":[188,132,196,80],"许攸":[166,58,220,92],
+"SP袁绍":[184,128,202,76],"王异":[172,168,186,116],"马岱":[188,198,118,124],"SP关羽":[206,238,138,136],"SP卢植":[192,84,228,72],
+"SP曹操":[222,146,202,112],"黄月英":[176,72,222,86],"SP诸葛亮":[208,62,242,70],"张春华":[178,88,206,98],"邓艾":[196,178,168,94],
+"钟会":[172,132,214,90],"孙策":[184,236,84,138],"孙坚":[198,214,92,88],"SP孙坚":[206,222,98,92],"颜良":[182,230,44,104],
+"文丑":[176,226,48,108],"华雄":[178,222,40,100],"公孙瓒":[180,206,86,140],"SP公孙瓒":[186,214,92,144]};
+function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967295}
+const HEROES=[];
+for(const f in HERO_RAW)for(const e of HERO_RAW[f].split(" ")){const[n,inn,apt]=e.split("|");HEROES.push({name:n,faction:f,innate:inn,apt:apt||""})}
+const heroByName={};HEROES.forEach(h=>heroByName[h.name]=h);
+// ===== 战法库（377个，按类型）=====
+const TAC_RAW={
+"主动":"草船借箭 夺魂挟魄 上兵伐谋 刮骨疗毒 疾风骤雨 横扫千军 乘敌不虞 勠力同心 灵机一动 鉴时审势 竭力佐谋 万军夺帅 临机制胜 威谋靡亢 掣刀斫敌 五雷轰顶 破军威胜 风助火势 将门虎女 火烧连营 焚辎营垒 以逸待劳 焰逐风飞 熯天炽地 拓·草船借箭 伪书相间 因利制权 威震华夏 杯蛇鬼车 破阵摧坚 神机莫测 绝其汲道 连环计 治·卧薪尝胆 兵锋 婴城自守 据水断桥 智计 水淹七军 火炽原燎 闭月 拓·夺魂挟魄 纵兵劫掠 一力拒守 众望所归 先驱陷阵 击其惰归 十二奇策 卧薪尝胆 天下无双 所向披靡 绝计折谋 胡笳余音 黄天泰平 拓·刮骨疗毒 拓·戮力同心 万箭齐发 临战先登 临锋决敌 传檄宣威 倾国倾城 假道伐虢 决水溃城 刀出如霆 分妖 十面埋伏 同室操戈 同战身先 四面楚歌 固若金汤 处兹不惑 奋斧争先 威吓 定军斩将 定谋贵决 帷内擅权 形机军略 抬棺决战 持军毅重 挟势弄权 振军击营 搦战群雄 敛众而击 斩将搴旗 暗渡陈仓 暗箭难防 枪舞如风 梳妆掷戟 毒泉拒蜀 江东猛虎 沉断机谋 沉沙决水 独行赴斗 狮子奋迅 登锋陷阵 百步穿杨 益其金鼓 瞋目横矛 石破天惊 移花接木 竭忠尽智 精练策数 累世立名 结盟 聚石成金 苦肉计 落雷 誓守无降 诱敌深入 运筹决算 震骇四境 顾盼生姿 飞沙走石 勤力同心 落凤 鸩毒 无双上将 识主先知 才器过人 短兵相见 毒气 疑城 天降火雨 左右开弓 放火 料事如神 出其不意 偃旗息鼓 转·威震华夏 拓·聚石成金 转·狮子奋迅 势不可挡 拓·威谋靡亢 转·夺魂挟魄 转·刮骨疗毒 转·横扫千军 治·结盟 治·兵锋 拓·胡笳余音 拓·疾风骤雨 屠几上肉 声东击西 强攻 鲁莽",
+"突击":"当锋摧决 摧锋断刃 一骑当千 折冲御侮 百骑劫营 速乘其利 将行其疾 先成其虑 暴戾无仁 鬼神霆威 克敌制胜 勇冠三军 勇者得前 将飞斩 手起刀落 止戈为武 暗藏玄机 拓·当锋摧决",
+"被动":"太平道法 士别三日 文武双全 魅惑 刚勇无前 裸衣血战 功不唐捐 勇烈持重 兵无常势 深藏若虚 神射 义胆雄心 以寡敌众 神火计 一身是胆 千里走单骑 气凌三军 肉身铁壁 藏器待时 众动万计 威武并昭 忠勇义烈 千里单骑 虎踞鹰扬 锦帆百翎 陷阵突袭 治·乘胜长驱 乘胜长驱 刚烈不屈 合军聚众 士争先赴 天遁 奇兵间道 奋矛英姿 宁死不屈 引弦力战 才辩机捷 整军经武 槊血纵横 死战不退 江东小霸王 溯江摇橹 燕人咆哮 猛将无双 符命自立 绝命一搏 绝地反击 自愈 臻于至善 舍身救主 虎痴 血刃争锋 计定谋决 酒池肉林 鸱苕凤姿 矢志不移 百炼成钢 拓·太平道法 拓·士别三日 拓·以寡敌众",
+"指挥":"守望相助 临危救主 盛气凌敌 蓄势待发 众志成城 暂避其锋 非攻制胜 抚辑军民 神机妙算 铁骑驱驰 拓·镇扼防拒 刚柔并济 用武通神 知己知彼 乱世奸雄 仁德载世 机鉴先识 济贫好施 金丹秘术 坐断东南 桃园结义 深谋远虑 虚实奇谋 金城汤池 万军取将 拓·众志成城 不战蚀谋 十胜十败 渊然难测 经天纬地 锦囊妙计 镇扼防拒 高橹连营 治·义心昭烈 傲睨王侯 围师必阙 垂心万物 奇计良谋 守而必固 御敌屏障 承天靖世 整装待发 横戈跃马 舌战群儒 赴汤蹈火 青囊 韬心惑敌 鹰视狼顾 拓·蓄势待发 治·梦中弑臣 治·挫锐 义心昭烈 云聚影从 兴云布雨 南蛮渠魁 古之恶来 固境恩民 国之桢干 国士将风 奉令平虏 密计诛逆 工神 弓腰姬 扶危定倾 挥兵谋胜 挫锐 据守反击 权僭九鼎 校胜帷幄 梦中弑臣 江天长焰 淑懿之德 火神英风 白衣渡江 白马镇北 百计多谋 监统震军 离月 窃幸乘宠 至柔动刚 蕙质兰心 虎侯 锋芒毕露 长驱直入 长者之风 定军安民 闭境自安 诈降 转·非攻制胜 转·用武通神 拓·暂避其锋 转·众志成城 转·抚辑军民 转·暂避其锋 拓·济贫好施 拓·监统震军 治·抚辑军民 治·奇计良谋 镇压黄巾",
+"阵法":"潜龙阵 锋矢阵 雁行阵 三势阵 鱼鳞阵 八门金锁阵 武锋阵 精锋矢阵 形一阵 箕形阵 精锋矢 转·形一阵 衡轭阵 长蛇阵 拓·锋矢阵 治·八门金锁阵 精鱼鳞阵 精·锋矢阵",
+"兵种":"飞熊军 虎豹骑 陷阵营 藤甲兵 先登死士 解烦卫 无当飞军 西凉铁骑 白马义从 锦帆军 青州兵 大戟士 白毦兵 丹阳兵 虎卫军 象兵",
+"内政":"七步成诗 仓廪丰实 克遵画一 别具匠心 功勋克举 国色 天下名巧 天香 奇施经略 戮力上国 晓知良木 水镜先生 清流雅望 王佐之才 经术政要 花容月貌 仓廪而实 细致入微 养马有道 争分夺秒 治·经术政要 治·别具匠心"};
+// 常用战法发动率/效果（公开资料） tag: phys兵刃 magic谋略 heal治疗 ctrl控制 buff增益 debuff减益 dot持续
+const TAC_FIX={"草船借箭":[65,"heal",1.5],"夺魂挟魄":[55,"debuff",0],"上兵伐谋":[40,"magic",2.0],"刮骨疗毒":[40,"heal",1.9],
+"疾风骤雨":[40,"phys",2.2],"横扫千军":[40,"phys",1.5],"乘敌不虞":[35,"magic",2.1],"勠力同心":[50,"heal",1.2],
+"万军夺帅":[60,"ctrl",0],"临机制胜":[55,"magic",1.4],"威谋靡亢":[40,"ctrl",1.0],"五雷轰顶":[45,"magic",1.5],
+"风助火势":[50,"magic",1.9],"将门虎女":[60,"phys",1.3],"火烧连营":[50,"dot",1.2],"焚辎营垒":[40,"magic",1.4],
+"以逸待劳":[35,"heal",1.6],"熯天炽地":[35,"magic",1.7],"伪书相间":[45,"magic",1.5],"威震华夏":[35,"phys",1.6],
+"杯蛇鬼车":[50,"magic",1.4],"破阵摧坚":[35,"phys",1.5],"神机莫测":[65,"magic",1.3],"连环计":[35,"magic",1.8],
+"婴城自守":[50,"heal",1.3],"据水断桥":[40,"phys",1.4],"水淹七军":[50,"phys",1.4],"火炽原燎":[50,"dot",1.2],
+"闭月":[75,"ctrl",0],"一力拒守":[55,"heal",1.2],"卧薪尝胆":[45,"phys",1.5],"天下无双":[35,"phys",2.6],
+"所向披靡":[30,"phys",1.9],"胡笳余音":[50,"heal",1.3],"黄天泰平":[40,"ctrl",1.1],"万箭齐发":[40,"phys",1.3],
+"倾国倾城":[40,"ctrl",0],"四面楚歌":[50,"dot",1.1],"固若金汤":[45,"buff",0],"处兹不惑":[35,"magic",1.4],
+"暗渡陈仓":[50,"ctrl",1.2],"精练策数":[45,"magic",1.4],"累世立名":[50,"phys",1.3],"苦肉计":[40,"ctrl",0],
+"落凤":[35,"ctrl",1.4],"鸩毒":[70,"dot",1.0],"纵兵劫掠":[35,"ctrl",1.3],"当锋摧决":[35,"ctrl",1.6],
+"摧锋断刃":[45,"phys",1.7],"一骑当千":[30,"phys",1.8],"折冲御侮":[45,"buff",1.2],"百骑劫营":[40,"phys",1.9],
+"速乘其利":[35,"phys",1.8],"将行其疾":[60,"ctrl",1.2],"暴戾无仁":[35,"phys",1.9],"克敌制胜":[40,"magic",1.7],
+"勇冠三军":[35,"ctrl",1.5],"勇者得前":[45,"buff",0],"太平道法":[100,"buff",0],"士别三日":[100,"buff",0],
+"文武双全":[100,"buff",0],"魅惑":[100,"ctrl",0],"刚勇无前":[100,"buff",0],"裸衣血战":[100,"buff",0],
+"兵无常势":[100,"magic",0],"神射":[100,"buff",0],"义胆雄心":[100,"magic",0],"神火计":[100,"magic",0],
+"一身是胆":[100,"buff",0],"燕人咆哮":[100,"phys",0],"盛气凌敌":[100,"ctrl",0],"蓄势待发":[100,"buff",0],
+"众志成城":[100,"heal",0],"暂避其锋":[100,"buff",0],"非攻制胜":[100,"buff",0],"抚辑军民":[100,"buff",0],
+"神机妙算":[100,"ctrl",0],"铁骑驱驰":[100,"debuff",0],"用武通神":[100,"magic",0],"乱世奸雄":[100,"buff",0],
+"仁德载世":[100,"heal",0],"济贫好施":[100,"buff",0],"金丹秘术":[100,"heal",0],"坐断东南":[100,"buff",0],
+"金城汤池":[100,"heal",0],"御敌屏障":[100,"buff",0],"整装待发":[100,"heal",0],"青囊":[100,"heal",0],
+"鹰视狼顾":[100,"magic",0],"兴云布雨":[100,"magic",0],"弓腰姬":[100,"phys",0],"白衣渡江":[100,"ctrl",0],
+"至柔动刚":[100,"magic",0],"镇压黄巾":[100,"dot",0]};
+const TACTICS=[];
+for(const type in TAC_RAW)for(const name of TAC_RAW[type].split(" ")){
+  const fix=TAC_FIX[name];
+  let tag=fix?fix[1]:null;
+  if(!tag){ if(/疗|治|愈|囊|丹|救|援|抚|济|众志|整装|婴城|勠力|勠|戮力/.test(name))tag="heal";
+    else if(/雷|火|焰|焚|毒|鸩|沙|水|风|计|谋|策|智|神机|连环|楚歌|埋伏|决水|沉沙/.test(name))tag="magic";
+    else if(/阵|军|骑|兵|营|卫|士|盾|甲|象/.test(name)&&(type==="阵法"||type==="兵种"))tag="buff";
+    else if(type==="内政")tag="none";
+    else if(type==="被动"||type==="指挥"||type==="阵法"||type==="兵种")tag="buff";
+    else tag="phys"; }
+  const rate=fix?fix[0]:(type==="主动"?40:type==="突击"?35:100);
+  const power=fix?fix[2]:(tag==="phys"||tag==="magic"?1.6:tag==="heal"?1.3:tag==="dot"?1.1:tag==="ctrl"?0.9:0);
+  TACTICS.push({name,type,rate,tag,power});
+}
+const tacByName={};TACTICS.forEach(t=>tacByName[t.name]=t);
+// ===== 兵书（四大体系：主兵书+副兵书）=====
+const BOOKS={
+"作战":{main:["一鼓作气","胜而益强","不勇则死","奇正相生"],sub:["蛮勇非勇","执锐","文韬","分险","武略","藏刀","胜战"]},
+"虚实":{main:["后发先至","以治击乱","攻其不备","谋定后动","顺应天时","大谋不谋","疾战突围"],sub:["鬼谋","妙算","将威","神机","占下","合变"]},
+"军形":{main:["示敌以弱","严阵以待","惜兵爱民","避其锐气","三里而还"],sub:["守而有道","无战而胜","守势","静心","铁甲","刚柔","防备","勇毅"]},
+"九变":{main:["临敌不乱","无功而励","诱敌之策","分而疾战"],sub:["援其必攻","散仙","掩虚","速战","驰援","励军","救主","百战"]}};
+const BOOK_DESC={"一鼓作气":"突击战法伤害提高，随后递减","胜而益强":"普攻后概率恢复兵力","不勇则死":"第5回合起概率连击","奇正相生":"每回合概率连击",
+"蛮勇非勇":"智力提高（按武力比例）","执锐":"造成伤害提高3%","文韬":"谋略伤害提高","分险":"发动突击后受伤降低","武略":"普攻伤害提高8%","藏刀":"未学主动战法时武力提高","胜战":"第2回合获得破阵",
+"后发先至":"准备战法获得先手","以治击乱":"对控制中敌人增伤12%","攻其不备":"对兵力最高敌人增伤14%","谋定后动":"瞬发主动变准备、伤害大增","顺应天时":"持续状态概率延长","大谋不谋":"发动主动概率叠奇谋会心","疾战突围":"准备自带战法概率跳过准备",
+"鬼谋":"主动战法伤害提高4.5%","妙算":"发动主动后智力提高","将威":"会心奇谋概率提高","神机":"首回合先攻","占下":"每回合随机减伤一种","合变":"未发动主动时受伤降低",
+"示敌以弱":"前4回合减伤输出、后段主动概率提高","严阵以待":"前2回合为友军分担伤害","惜兵爱民":"受治疗概率提高","避其锐气":"主将前2回合规避","三里而还":"第3回合反击",
+"守而有道":"受谋略伤害降低","无战而胜":"造成控制后受伤降低","守势":"前3回合受伤降低5%","静心":"受主动战法伤害降低7%","铁甲":"受普攻突击伤害降低6%","刚柔":"未学主动战法时受伤降低","防备":"受伤降低3%","勇毅":"受克制兵种伤害降低15%",
+"临敌不乱":"第4回合清除友军负面","无功而励":"被控制时恢复兵力","诱敌之策":"自身受伤提高、友军增伤","分而疾战":"受伤降低",
+"援其必攻":"治疗最低友军时使其减伤","散仙":"6%规避","掩虚":"自身兵力最低时受伤降低","速战":"速度提高16","驰援":"首回合援护友军","励军":"随机友军增伤3%","救主":"主将受伤降低、自身受伤提高","百战":"自带战法发动概率提高3%"};
+// ===== 阵容预设 =====
+function slot(hero,t1,t2,book,main,sub,add){return{hero,tacs:[t1,t2],book,main,sub,red:0,add:add||"auto"}}
+const PRESETS=[
+{name:"麒麟弓",troop:"弓",slots:[slot("姜维","夺魂挟魄","杯蛇鬼车","虚实","攻其不备","鬼谋","智"),slot("庞统","太平道法","士别三日","虚实","后发先至","鬼谋","智"),slot("诸葛亮","暂避其锋","刮骨疗毒","九变","临敌不乱","救主","智")]},
+{name:"魏法骑",troop:"骑",slots:[slot("曹操","暂避其锋","刮骨疗毒","军形","严阵以待","守势","统"),slot("程昱","太平道法","士别三日","虚实","后发先至","鬼谋","智"),slot("贾诩","伪书相间","士别三日","虚实","以治击乱","鬼谋","智")]},
+{name:"吴枪",troop:"枪",slots:[slot("孙尚香","裸衣血战","一骑当千","作战","一鼓作气","武略","武"),slot("凌统","卧薪尝胆","横扫千军","作战","一鼓作气","执锐","武"),slot("周泰","盛气凌敌","虎豹骑","军形","严阵以待","防备","统")]},
+{name:"桃园盾",troop:"盾",slots:[slot("刘备","暂避其锋","陷阵营","九变","临敌不乱","援其必攻","智"),slot("关羽","横扫千军","威谋靡亢","虚实","以治击乱","鬼谋","武"),slot("张飞","盛气凌敌","横扫千军","虚实","以治击乱","鬼谋","武")]},
+{name:"虎臣弓",troop:"弓",slots:[slot("太史慈","当锋摧决","折冲御侮","作战","一鼓作气","武略","武"),slot("甘宁","避其锐气","万箭齐发","作战","一鼓作气","执锐","武"),slot("周泰","盛气凌敌","虎豹骑","军形","严阵以待","防备","统")]},
+{name:"五谋臣",troop:"骑",slots:[slot("SP荀彧","暂避其锋","刮骨疗毒","九变","临敌不乱","救主","智"),slot("SP郭嘉","夺魂挟魄","杯蛇鬼车","虚实","攻其不备","鬼谋","智"),slot("贾诩","伪书相间","士别三日","虚实","以治击乱","鬼谋","智")]},
+{name:"社稷弓",troop:"弓",slots:[slot("SP周瑜","夺魂挟魄","刮骨疗毒","虚实","攻其不备","鬼谋","智"),slot("陆逊","太平道法","风助火势","虚实","后发先至","鬼谋","智"),slot("程普","抚辑军民","草船借箭","军形","严阵以待","守势","统")]},
+{name:"皇马枪",troop:"枪",slots:[slot("SP马超","裸衣血战","当锋摧决","作战","一鼓作气","武略","武"),slot("SP皇甫嵩","盛气凌敌","草船借箭","军形","严阵以待","防备","统"),slot("许攸","暂避其锋","刮骨疗毒","九变","临敌不乱","救主","智")]},
+{name:"太尉盾",troop:"盾",slots:[slot("司马懿","士别三日","用武通神","虚实","攻其不备","鬼谋","智"),slot("曹操","藤甲兵","暂避其锋","军形","严阵以待","守势","统"),slot("满宠","御敌屏障","刮骨疗毒","九变","临敌不乱","援其必攻","智")]},
+{name:"吴骑",troop:"骑",slots:[slot("孙尚香","裸衣血战","一骑当千","作战","一鼓作气","武略","武"),slot("凌统","卧薪尝胆","横扫千军","作战","一鼓作气","执锐","武"),slot("周泰","盛气凌敌","虎豹骑","军形","严阵以待","防备","统")]}];
+// 避其锐气是兵书不是战法，修正虎臣弓甘宁
+PRESETS[4].slots[1].tacs=["破阵摧坚","万箭齐发"];
+
+// ===== 战斗引擎 =====
+const TROOPS=["骑","盾","弓","枪"];
+const COUNTER={"枪":"骑","骑":"盾","盾":"弓","弓":"枪"};
+function aptOf(hero,troop){const m=hero.apt.match(new RegExp(troop+"([SABC])"));if(m)return m[1];
+  return hero.apt?"A":"C"}
+function baseStats(hero){
+  if(STATS[hero.name])return STATS[hero.name].slice();
+  const t=tacByName[hero.innate],tag=t?t.tag:"buff",r=n=>hash(hero.name+n);
+  let s;
+  if(tag==="phys")s=[168+r(1)*42,202+r(2)*46,62+r(3)*62,86+r(4)*62];
+  else if(tag==="magic"||tag==="dot")s=[158+r(1)*40,48+r(2)*52,202+r(3)*46,62+r(4)*52];
+  else if(tag==="heal")s=[178+r(1)*38,52+r(2)*48,188+r(3)*40,66+r(4)*46];
+  else if(tag==="ctrl")s=[172+r(1)*38,72+r(2)*70,190+r(3)*42,72+r(4)*56];
+  else s=[182+r(1)*42,118+r(2)*80,140+r(3)*70,74+r(4)*58];
+  if(hero.name.startsWith("SP"))s=s.map(v=>v+8);
+  return s.map(Math.round);
+}
+function buildTeam(cfg,side){
+  const sameFaction=cfg.slots.every(s=>heroByName[s.hero].faction===heroByName[cfg.slots[0].hero].faction);
+  return cfg.slots.map((s,i)=>{
+    const hero=heroByName[s.hero],apt=aptOf(hero,cfg.troop);
+    const aptMul={S:1.2,A:1,B:0.8,C:0.7}[apt];
+    let st=baseStats(hero);
+    const role=tacByName[hero.innate]?tacByName[hero.innate].tag:"buff";
+    const addIdx=s.add==="武"?1:s.add==="智"?2:s.add==="统"?0:s.add==="速"?3:(role==="phys"?1:role==="magic"||role==="heal"||role==="ctrl"||role==="dot"?2:0);
+    st[addIdx]+=50; st=st.map((v,j)=>Math.round(v+(j===addIdx?s.red*10:s.red*3)));
+    const factionMul=sameFaction?1.1:1;
+    const eff=st.map(v=>Math.round(v*aptMul*factionMul));
+    const tacs=[hero.innate,...s.tacs].map(n=>tacByName[n]||{name:n,type:"主动",rate:35,tag:"phys",power:1.4});
+    return{side,idx:i,hero,name:hero.name,faction:hero.faction,apt,stats:eff,rawStats:st,
+      hp:cfg.troops,maxHp:cfg.troops,tacs,book:s.book,bookMain:s.main,bookSub:s.sub,
+      dmgUp:0,dmgDown:0,reduce:0,reducePhys:0,reduceMagic:0,evade:0,crit:0.03,combo:0,first:false,
+      stun:0,silence:0,disarm:0,weak:0,dots:[],counter:0,taunt:0,share:0,healUp:0,activeRateUp:0,
+      dealt:0,healed:0,taken:0,alive:true,isMain:i===0};
+  });
+}
+function simulate(cfgA,cfgB,seed){
+  let rngState=seed==null?(Math.random()*1e9|0):seed;
+  const rnd=()=>{rngState=(rngState*1103515245+12345)&0x7fffffff;return rngState/0x7fffffff};
+  const A=buildTeam(cfgA,"我方"),B=buildTeam(cfgB,"敌方"),all=[...A,...B];
+  const events=[];const hpSnap=()=>all.map(u=>Math.max(0,Math.round(u.hp)));
+  const log=(round,text,cls,fx)=>events.push({round,text,cls:cls||"",hp:hpSnap(),fx:fx||null});
+  const alive=t=>t.filter(u=>u.alive);
+  const foeOf=u=>u.side==="我方"?B:A, allyOf=u=>u.side==="我方"?A:B;
+  const counterMul=(u,v)=>{const tu=(u.side==="我方"?cfgA:cfgB).troop,tv=(v.side==="我方"?cfgA:cfgB).troop;
+    return COUNTER[tu]===tv?1.15:COUNTER[tv]===tu?0.85:1};
+  function hurt(src,dst,amount,kind,label){
+    if(!dst.alive||amount<=0)return 0;
+    if(dst.evade>0&&rnd()<dst.evade){log(curRound,`${dst.name}规避了${src.name}的${label}`,"ctrl");return 0}
+    let red=dst.reduce+(kind==="phys"?dst.reducePhys:dst.reduceMagic);
+    red=Math.min(red,0.78);
+    let dmg=amount*(1+src.dmgUp)*(1-red);
+    if(src.weak>0)dmg*=0.25;
+    dmg=Math.max(1,Math.round(dmg));
+    dst.hp-=dmg;dst.taken+=dmg;src.dealt+=dmg;
+    log(curRound,`${src.name}对${dst.name}造成${kind==="phys"?"兵刃":"谋略"}伤害 ${dmg}，${dst.name}兵力 ${Math.max(0,Math.round(dst.hp))}`,"hurt",{target:all.indexOf(dst),num:-dmg});
+    if(dst.hp<=0){dst.hp=0;dst.alive=false;log(curRound,`${dst.name}兵力为0，无法再战`,"ctrl")}
+    if(dst.counter>0&&src.alive&&dst.alive){const c=calcDmg(dst,src,"phys",dst.counter);log(curRound,`${dst.name}发动反击`,"");hurt(dst,src,c,"phys","反击")}
+    return dmg;
+  }
+  function heal(src,dst,amount,label){
+    if(!dst.alive)return 0;const before=dst.hp;
+    dst.hp=Math.min(dst.maxHp,dst.hp+amount*(1+dst.healUp));const got=Math.round(dst.hp-before);src.healed+=got;
+    if(got>0)log(curRound,`${src.name}的${label}使${dst.name}恢复兵力 ${got}，${dst.name}兵力 ${Math.round(dst.hp)}`,"heal",{target:all.indexOf(dst),num:got});
+    return got;
+  }
+  function calcDmg(src,dst,kind,rate){
+    const atk=kind==="phys"?src.stats[1]:src.stats[2];
+    const def=kind==="phys"?dst.stats[0]:dst.stats[2];
+    const troopsFactor=880*Math.pow(Math.max(src.hp,1)/src.maxHp,0.5)*(src.maxHp/10000);
+    let d=Math.min(1.85,Math.max(0.28,(atk-def)/150+1))*troopsFactor*rate*counterMul(src,dst);
+    const morale=(src.side==="我方"?cfgA:cfgB).morale;
+    if(morale<100)d*=1-(100-morale)*0.007;
+    d*=0.967+rnd()*0.066;
+    if(rnd()<src.crit){d*=1.6;log(curRound,`${src.name}会心一击！`,"ctrl")}
+    return Math.max(1,d);
+  }
+  function applyControl(src,dst,kind,label){
+    if(dst.name==="赵云"||dst.name==="SP关羽"&&false){log(curRound,`${dst.name}洞察，免疫控制`,"ctrl");return}
+    if(kind==="stun")dst.stun=Math.max(dst.stun,1);
+    if(kind==="silence")dst.silence=Math.max(dst.silence,1);
+    if(kind==="disarm")dst.disarm=Math.max(dst.disarm,1);
+    if(kind==="weak")dst.weak=Math.max(dst.weak,1);
+    const cn={stun:"震慑",silence:"计穷",disarm:"缴械",weak:"虚弱"}[kind];
+    log(curRound,`${src.name}的${label}使${dst.name}进入${cn}状态，持续1回合`,"ctrl");
+  }
+  function castTactic(u,t){
+    const foes=alive(foeOf(u)),allies=alive(allyOf(u));if(!foes.length)return;
+    const pick=arr=>arr[Math.floor(rnd()*arr.length)];
+    const group=/千军|万箭|连营|楚歌|五雷|熯天|焚辎|临机制胜|杯蛇|威震|所向|燕人|群体/.test(t.name);
+    if(t.tag==="heal"){
+      const targets=[...allies].sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp).slice(0,group?2:2);
+      log(curRound,`${u.name}发动【${t.name}】`,"");
+      targets.forEach(v=>heal(u,v,(u.stats[2]/250)*520*(t.power||1.3)*(0.92+rnd()*0.16),t.name));
+      if(/刮骨|草船/.test(t.name))targets.forEach(v=>{v.stun=v.silence=v.disarm=v.weak=0});
+    }else if(t.tag==="buff"){
+      log(curRound,`${u.name}发动【${t.name}】，自身获得增益`,"");u.dmgUp+=0.12;u.reduce+=0.06;
+    }else if(t.tag==="debuff"){
+      const v=pick(foes);log(curRound,`${u.name}发动【${t.name}】`,"");
+      if(t.name.includes("夺魂")){u.stats=u.stats.map((x,i)=>x+[18,18,18,10][i]);v.stats=v.stats.map((x,i)=>Math.max(20,x-[18,18,18,10][i]));
+        log(curRound,`${u.name}夺取${v.name}属性，自身四维提高`,"ctrl")}
+      else{v.dmgUp-=0.15;log(curRound,`${v.name}造成伤害降低`,"ctrl")}
+    }else if(t.tag==="ctrl"){
+      log(curRound,`${u.name}发动【${t.name}】`,"");
+      const targets=group?[...foes].sort(()=>rnd()-0.5).slice(0,2):[pick(foes)];
+      targets.forEach(v=>{if(t.power>0)hurt(u,v,calcDmg(u,v,/当锋|闭月|倾国|黄天/.test(t.name)?"magic":"phys",t.power),/当锋|闭月|倾国|黄天/.test(t.name)?"magic":"phys",t.name);
+        const kind=/横扫|威震|震/.test(t.name)?"stun":/当锋|计穷|落凤/.test(t.name)?"silence":/盛气|缴械/.test(t.name)?"disarm":rnd()<0.5?"stun":"silence";
+        if(v.alive&&rnd()<0.75)applyControl(u,v,kind,t.name)});
+    }else{ // phys/magic/dot
+      const kind=t.tag==="phys"?"phys":"magic";
+      log(curRound,`${u.name}发动【${t.name}】`,"");
+      const targets=group?[...foes].sort(()=>rnd()-0.5).slice(0,2):[pick(foes)];
+      targets.forEach(v=>{hurt(u,v,calcDmg(u,v,kind,(t.power||1.6)*(group?0.72:0.88)),kind,t.name);
+        if(t.tag==="dot"&&v.alive){v.dots.push({src:u,rate:0.55,turns:2,label:t.name});log(curRound,`${v.name}进入灼烧/中毒状态`,"ctrl")}
+        if(/横扫|威震/.test(t.name)&&v.alive&&rnd()<0.4)applyControl(u,v,"stun",t.name);
+        if(/破阵/.test(t.name)&&v.alive){v.stats[0]=Math.max(20,v.stats[0]-30);v.stats[2]=Math.max(20,v.stats[2]-30);log(curRound,`${v.name}统率与智力降低`,"ctrl")}});
+    }
+  }
+  // ===== 准备回合 =====
+  let curRound=0;
+  log(0,`【准备回合】我方${cfgA.troop}兵 ${cfgA.slots.map(s=>s.hero).join("、")}（士气${cfgA.morale}） 对 敌方${cfgB.troop}兵 ${cfgB.slots.map(s=>s.hero).join("、")}（士气${cfgB.morale}）`,"prep");
+  if(COUNTER[cfgA.troop]===cfgB.troop)log(0,`兵种克制：我方${cfgA.troop}兵克制敌方${cfgB.troop}兵`,"prep");
+  if(COUNTER[cfgB.troop]===cfgA.troop)log(0,`兵种克制：敌方${cfgB.troop}兵克制我方${cfgA.troop}兵`,"prep");
+  for(const u of all){
+    log(0,`${u.side}${u.isMain?"主将":"副将"}${u.name}：${u.faction} · ${u.apt}适性 · 统${u.stats[0]} 武${u.stats[1]} 智${u.stats[2]} 速${u.stats[3]} · 兵力${u.maxHp}`,"");
+    // 兵书
+    const bm=u.bookMain,bs=u.bookSub;
+    if(bs==="执锐"||bs==="励军")u.dmgUp+=0.03; if(bs==="武略")u.dmgUp+=0.04;
+    if(bs==="鬼谋"||bs==="文韬")u.dmgUp+=0.045; if(bs==="将威")u.crit+=0.03;
+    if(bs==="防备"||bs==="分而疾战")u.reduce+=0.03; if(bs==="守势")u.reduce+=0.05;
+    if(bs==="静心")u.reduce+=0.04; if(bs==="铁甲")u.reducePhys+=0.06; if(bs==="守而有道")u.reduceMagic+=0.04;
+    if(bs==="散仙")u.evade+=0.06; if(bs==="速战")u.stats[3]+=16; if(bs==="百战")u.activeRateUp+=3;
+    if(bs==="救主"){const main=allyOf(u)[0];if(main!==u)main.reduce+=0.07;u.reduce-=0.03}
+    if(bm==="奇正相生")u.combo+=0.07; if(bm==="不勇则死")u.combo+=0.1;
+    if(bm==="一鼓作气")u.dmgUp+=0.08; if(bm==="攻其不备"||bm==="以治击乱")u.dmgUp+=0.06;
+    if(bm==="严阵以待")u.reduce+=0.05; if(bm==="避其锐气"&&u.isMain)u.evade+=0.10;
+    if(bm==="诱敌之策"){u.reduce-=0.08;allyOf(u).forEach(v=>{if(v!==u)v.dmgUp+=0.05})}
+    if(bm==="示敌以弱")u.activeRateUp+=4;
+    log(0,`${u.name}兵书【${u.book}】${bm}＋${bs}已生效`,"");
+    // 指挥/被动/阵法/兵种战法
+    for(const t of u.tacs){
+      if(!["指挥","被动","阵法","兵种"].includes(t.type))continue;
+      const allies=allyOf(u),foes=foeOf(u);
+      if(t.name==="盛气凌敌"){foes.slice(0,2).forEach(v=>v.disarm=Math.max(v.disarm,2));log(0,`${u.name}发动【盛气凌敌】，敌军2人缴械2回合`,"ctrl")}
+      else if(t.name==="暂避其锋"){const v=[...allies].sort((a,b)=>a.stats[2]-b.stats[2])[0];v.reducePhys+=0.35;u.reduceMagic+=0.25;log(0,`${u.name}发动【暂避其锋】，${v.name}兵刃减伤、${u.name}谋略减伤`,"")}
+      else if(/抚辑军民|御敌屏障|众志成城|守望相助/.test(t.name)){allies.forEach(v=>v.reduce+=0.16);log(0,`${u.name}发动【${t.name}】，我军全体减伤`,"")}
+      else if(t.name==="太平道法"){u.activeRateUp+=12;u.crit+=0.08;log(0,`${u.name}发动【太平道法】，主动战法发动概率与奇谋提高`,"")}
+      else if(t.name==="士别三日"){u.evade+=0.18;log(0,`${u.name}发动【士别三日】，获得规避并将在第4回合造成谋略伤害`,"")}
+      else if(t.name==="裸衣血战"){u.combo+=0.55;u.reduce-=0.08;log(0,`${u.name}发动【裸衣血战】，获得连击`,"")}
+      else if(t.name==="藤甲兵"){allies.forEach(v=>{v.reducePhys+=0.30;v.reduceMagic-=0.12});log(0,`${u.name}发动【藤甲兵】，我军兵刃减伤大增但怕火攻`,"")}
+      else if(/锋矢阵/.test(t.name)){const m=allies[0];m.dmgUp+=0.30;m.reduce-=0.15;log(0,`${u.name}发动【${t.name}】，主将增伤但受伤提高`,"")}
+      else if(/八门金锁/.test(t.name)){allies.forEach(v=>v.reduce+=0.14);allies[0].first=true;log(0,`${u.name}发动【八门金锁阵】，我军减伤、主将先攻`,"")}
+      else if(/三势阵|潜龙阵|雁行阵|鱼鳞阵|形一阵|箕形阵|武锋阵|衡轭阵|长蛇阵/.test(t.name)){allies.forEach(v=>{v.dmgUp+=0.10;v.reduce+=0.06});log(0,`${u.name}发动【${t.name}】，我军增伤减伤`,"")}
+      else if(t.type==="兵种"){allies.forEach(v=>{v.dmgUp+=0.08;v.reduce+=0.05});log(0,`${u.name}发动兵种战法【${t.name}】，我军获得强化`,"")}
+      else if(/神射|弓腰姬|虎踞鹰扬|锦帆百翎|槊血纵横/.test(t.name)){u.combo+=0.45;u.dmgUp+=0.08;log(0,`${u.name}发动【${t.name}】，获得连击`,"")}
+      else if(t.tag==="heal"){u.healAura=(u.healAura||0)+0.75;log(0,`${u.name}发动【${t.name}】，每回合恢复我军兵力`,"")}
+      else if(t.tag==="magic"||t.tag==="dot"){u.magicAura=(u.magicAura||0)+0.58;log(0,`${u.name}发动【${t.name}】，战斗中将持续造成谋略伤害`,"")}
+      else if(t.tag==="phys"){u.physAura=(u.physAura||0)+0.55;log(0,`${u.name}发动【${t.name}】，战斗中将持续造成兵刃伤害`,"")}
+      else if(t.tag==="ctrl"){log(0,`${u.name}发动【${t.name}】，敌军主动战法可能被打断`,"ctrl");u.interrupt=0.35}
+      else if(t.tag==="debuff"){foes.forEach(v=>v.dmgUp-=0.10);log(0,`${u.name}发动【${t.name}】，敌军造成伤害降低`,"ctrl")}
+      else if(t.tag==="none"){log(0,`${u.name}的【${t.name}】为内政战法，战斗中不生效`,"")}
+      else{u.dmgUp+=0.10;u.reduce+=0.05;log(0,`${u.name}发动【${t.name}】，自身增伤减伤`,"")}
+    }
+  }
+  // ===== 战斗回合 =====
+  let winner=null;
+  for(let round=1;round<=8&&!winner;round++){
+    curRound=round;log(round,`【第${round}回合】`,"round");
+    const order=all.filter(u=>u.alive).sort((a,b)=>((b.first?999:0)+b.stats[3]+rnd()*6)-((a.first?999:0)+a.stats[3]+rnd()*6));
+    for(const u of order){
+      if(!u.alive)continue;
+      if(!A[0].alive||!B[0].alive)break;
+      // 持续伤害
+      for(const d of u.dots){if(d.turns>0&&u.alive){hurt(d.src,u,calcDmg(d.src,u,"magic",d.rate),"magic",d.label);d.turns--}}
+      u.dots=u.dots.filter(d=>d.turns>0);
+      if(!u.alive)continue;
+      if(u.healAura){alive(allyOf(u)).slice(0,2).forEach(v=>heal(u,v,(u.stats[2]/250)*430*u.healAura,"指挥战法"))}
+      if(u.magicAura&&round>=2){const foes=alive(foeOf(u));if(foes.length&&rnd()<0.7)hurt(u,foes[Math.floor(rnd()*foes.length)],calcDmg(u,foes[0],"magic",u.magicAura),"magic","自带战法")}
+      if(u.physAura&&round>=2){const foes=alive(foeOf(u));if(foes.length&&rnd()<0.7)hurt(u,foes[Math.floor(rnd()*foes.length)],calcDmg(u,foes[0],"phys",u.physAura),"phys","自带战法")}
+      if(u.tacs.some(t=>t.name==="士别三日")&&round===4){const foes=alive(foeOf(u));if(foes.length)hurt(u,foes[0],calcDmg(u,foes[0],"magic",1.6),"magic","士别三日")}
+      if(u.stun>0){log(round,`${u.name}处于震慑状态，无法行动`,"ctrl");u.stun--;continue}
+      // 主动战法
+      for(const t of u.tacs.filter(t=>t.type==="主动")){
+        if(u.silence>0){log(round,`${u.name}处于计穷状态，无法发动主动战法【${t.name}】`,"ctrl");break}
+        const interruptor=alive(foeOf(u)).find(v=>v.interrupt);
+        if(rnd()*100<t.rate+u.activeRateUp){
+          if(interruptor&&rnd()<interruptor.interrupt){log(round,`${interruptor.name}发动【神机妙算】，${u.name}的【${t.name}】发动失败`,"ctrl");
+            hurt(interruptor,u,calcDmg(interruptor,u,"magic",1.1),"magic","神机妙算")}
+          else castTactic(u,t);
+        }
+        if(!A[0].alive||!B[0].alive)break;
+      }
+      if(!u.alive||!A[0].alive||!B[0].alive)continue;
+      // 普通攻击
+      const attacks=1+(u.combo>0&&rnd()<u.combo?1:0);
+      for(let k=0;k<attacks;k++){
+        if(u.disarm>0){log(round,`${u.name}处于缴械状态，无法普通攻击`,"ctrl");break}
+        const foes=alive(foeOf(u));if(!foes.length)break;
+        const v=foes[Math.floor(rnd()*foes.length)];
+        log(round,`${u.name}普通攻击${k?"（连击）":""}`,"");
+        hurt(u,v,calcDmg(u,v,"phys",1.0),"phys","普通攻击");
+        // 突击战法
+        for(const t of u.tacs.filter(t=>t.type==="突击")){
+          if(rnd()*100<t.rate)castTactic(u,t);
+        }
+        if(!A[0].alive||!B[0].alive)break;
+      }
+      if(u.silence>0)u.silence--; if(u.disarm>0)u.disarm--; if(u.weak>0)u.weak--;
+    }
+    if(!A[0].alive)winner="敌方"; else if(!B[0].alive)winner="我方";
+  }
+  curRound=9;
+  if(!winner){log(9,`【战斗结束】八回合结束，双方主将均未阵亡，平局。`,"end");winner="平局"}
+  else log(9,`【战斗结束】${winner==="我方"?"敌方":"我方"}主将兵力为0，无法再战，${winner}胜利！`,"end");
+  const remainA=A.reduce((s,u)=>s+Math.max(0,u.hp),0),remainB=B.reduce((s,u)=>s+Math.max(0,u.hp),0);
+  log(9,`战损统计：我方剩余兵力 ${Math.round(remainA)}，敌方剩余兵力 ${Math.round(remainB)}`,"end");
+  return{winner,events,units:all,remainA,remainB};
+}
+// ===== 界面 =====
+const $=id=>document.getElementById(id);
+function defaultState(){return{edit:"my",
+ my:{troop:"弓",troops:10000,morale:100,slots:JSON.parse(JSON.stringify(PRESETS[0].slots))},
+ foe:{troop:"骑",troops:10000,morale:100,slots:JSON.parse(JSON.stringify(PRESETS[1].slots))}}}
+let state;
+try{state=JSON.parse(localStorage.getItem("sanzhan-state"))||defaultState()}catch(e){state=defaultState()}
+if(!state.my||!state.foe)state=defaultState();
+let speed=450,playing=false,skipFlag=false,lastLogText="";
+function save(){try{localStorage.setItem("sanzhan-state",JSON.stringify(state))}catch(e){}}
+function cfgOf(side){const c=state[side];return{troop:c.troop,troops:c.troops,morale:c.morale,slots:c.slots}}
+function cardHTML(u,hp){
+  const pct=Math.max(0,hp/u.maxHp*100);
+  return`<div class="gcard ${hp<=0?"dead":""}" data-unit="${u.side}-${u.idx}">
+  <div class="avatar f${u.faction}">${u.name.replace("SP","").slice(0,1)}</div>
+  <div class="ginfo"><span class="gname">${u.name}</span><span class="tag">${u.isMain?"主将":"副将"}</span><span class="tag">${u.faction}·${u.apt}</span>
+  <div class="hpbar"><div class="hpfill" style="width:${pct}%"></div></div>
+  <div class="hpnum">兵力 ${Math.round(hp)} / ${u.maxHp}</div></div></div>`;
+}
+function renderCards(hpArr){
+  const A=buildTeam(cfgOf("my"),"我方"),B=buildTeam(cfgOf("foe"),"敌方");
+  const all=[...A,...B];
+  $("myCards").innerHTML=A.map((u,i)=>cardHTML(u,hpArr?hpArr[i]:u.maxHp)).join("");
+  $("foeCards").innerHTML=B.map((u,i)=>cardHTML(u,hpArr?hpArr[i+3]:u.maxHp)).join("");
+  $("myTroop").textContent="· "+state.my.troop+"兵";$("foeTroop").textContent="· "+state.foe.troop+"兵";
+  return all;
+}
+function renderPresets(){
+  $("presets").innerHTML=PRESETS.map((p,i)=>`<button data-preset="${i}">${p.name}·${p.troop}</button>`).join("");
+  document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{
+    const p=PRESETS[+b.dataset.preset],c=state[state.edit];
+    c.troop=p.troop;c.slots=JSON.parse(JSON.stringify(p.slots));save();renderAll();
+  });
+}
+function renderEditor(){
+  const c=state[state.edit];
+  $("tabMy").classList.toggle("on",state.edit==="my");$("tabFoe").classList.toggle("on",state.edit==="foe");
+  $("troopSeg").innerHTML=TROOPS.map(t=>`<button data-troop="${t}" class="${c.troop===t?"on":""}">${t}兵</button>`).join("");
+  document.querySelectorAll("[data-troop]").forEach(b=>b.onclick=()=>{c.troop=b.dataset.troop;save();renderAll()});
+  $("troops").value=c.troops;$("troopsVal").textContent=c.troops;
+  $("morale").value=c.morale;$("moraleVal").textContent=c.morale;
+  const team=buildTeam(cfgOf(state.edit),state.edit==="my"?"我方":"敌方");
+  $("slots").innerHTML=c.slots.map((s,i)=>{
+    const hero=heroByName[s.hero],u=team[i];
+    const tacBtn=(name,slotIdx)=>{const t=tacByName[name];return`<button class="tac" data-tac="${i}-${slotIdx}">${name}<small>${t?t.type+" · 发动"+t.rate+"%":""}</small></button>`};
+    return`<div class="slot"><div class="slothead">
+    <div class="avatar f${hero.faction}">${s.hero.replace("SP","").slice(0,1)}</div>
+    <div style="flex:1"><span class="gname">${s.hero}</span><span class="tag">${i===0?"主将":"副将"}</span><span class="tag">${hero.faction}国</span><span class="tag">${c.troop}兵${u.apt}适性</span>
+    <div class="stats">统${u.stats[0]} 武${u.stats[1]} 智${u.stats[2]} 速${u.stats[3]}（50级含适性/阵营）<br>自带战法【${hero.innate}】</div></div>
+    <button data-hero="${i}">换将</button></div>
+    <div class="tacrow">${tacBtn(s.tacs[0],0)}${tacBtn(s.tacs[1],1)}</div>
+    <div class="row" style="margin-top:8px;font-size:13px"><span>红度</span>
+    <span class="stepper"><button data-red="${i}--">−</button><b>${s.red}红</b><button data-red="${i}-+">＋</button></span>
+    <span>加点</span><select data-add="${i}">${["auto","武","智","统","速"].map(a=>`<option value="${a}" ${s.add===a?"selected":""}>${a==="auto"?"自动":"全"+a}</option>`).join("")}</select></div>
+    <div class="row" style="margin-top:8px;font-size:13px"><span>兵书</span>
+    <select data-book="${i}">${Object.keys(BOOKS).map(b=>`<option ${s.book===b?"selected":""}>${b}</option>`).join("")}</select>
+    <select data-main="${i}" style="flex:1">${BOOKS[s.book].main.map(b=>`<option ${s.main===b?"selected":""}>${b}</option>`).join("")}</select>
+    <select data-sub="${i}" style="flex:1">${BOOKS[s.book].sub.map(b=>`<option ${s.sub===b?"selected":""}>${b}</option>`).join("")}</select></div>
+    <div class="note">${s.main}：${BOOK_DESC[s.main]||""}；${s.sub}：${BOOK_DESC[s.sub]||""}</div>
+    </div>`}).join("");
+  document.querySelectorAll("[data-hero]").forEach(b=>b.onclick=()=>openPicker("hero",+b.dataset.hero));
+  document.querySelectorAll("[data-tac]").forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.tac.split("-").map(Number);openPicker("tac",i,j)});
+  document.querySelectorAll("[data-red]").forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.red.split("-");const s=c.slots[+i];s.red=Math.max(0,Math.min(5,s.red+(d==="+"?1:-1)));save();renderAll()});
+  document.querySelectorAll("[data-add]").forEach(sel=>sel.onchange=()=>{c.slots[+sel.dataset.add].add=sel.value;save();renderAll()});
+  document.querySelectorAll("[data-book]").forEach(sel=>sel.onchange=()=>{const s=c.slots[+sel.dataset.book];s.book=sel.value;s.main=BOOKS[s.book].main[0];s.sub=BOOKS[s.book].sub[0];save();renderAll()});
+  document.querySelectorAll("[data-main]").forEach(sel=>sel.onchange=()=>{c.slots[+sel.dataset.main].main=sel.value;save();renderAll()});
+  document.querySelectorAll("[data-sub]").forEach(sel=>sel.onchange=()=>{c.slots[+sel.dataset.sub].sub=sel.value;save();renderAll()});
+}
+function renderAll(){renderCards();renderEditor()}
+let picker=null;
+function openPicker(kind,slotIdx,tacIdx){
+  picker={kind,slotIdx,tacIdx,filter:"全部"};
+  $("modalTitle").textContent=kind==="hero"?"选择武将（共"+HEROES.length+"位）":"选择战法（共"+TACTICS.length+"个）";
+  $("modalSearch").value="";$("modal").classList.add("open");renderPicker();
+}
+function renderPicker(){
+  const q=$("modalSearch").value.trim();
+  const filters=picker.kind==="hero"?["全部","魏","蜀","吴","群","汉"]:["全部","主动","突击","被动","指挥","阵法","兵种","内政"];
+  $("modalFilters").innerHTML=filters.map(f=>`<button data-f="${f}" class="${picker.filter===f?"on":""}">${f}</button>`).join("");
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{picker.filter=b.dataset.f;renderPicker()});
+  let items;
+  if(picker.kind==="hero"){
+    items=HEROES.filter(h=>(picker.filter==="全部"||h.faction===picker.filter)&&(!q||h.name.includes(q)||h.innate.includes(q)));
+    $("modalList").innerHTML=items.map(h=>`<button class="item" data-pick="${h.name}"><span><b>${h.name}</b> <small>${h.faction}国 · ${h.apt||"内政"}</small></span><small>自带【${h.innate}】</small></button>`).join("")||"<div class='note'>没找到</div>";
+  }else{
+    items=TACTICS.filter(t=>(picker.filter==="全部"||t.type===picker.filter)&&(!q||t.name.includes(q)));
+    $("modalList").innerHTML=items.map(t=>`<button class="item" data-pick="${t.name}"><span><b>${t.name}</b></span><small>${t.type} · 发动${t.rate}%</small></button>`).join("")||"<div class='note'>没找到</div>";
+  }
+  document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
+    const c=state[state.edit];
+    if(picker.kind==="hero")c.slots[picker.slotIdx].hero=b.dataset.pick;
+    else c.slots[picker.slotIdx].tacs[picker.tacIdx]=b.dataset.pick;
+    $("modal").classList.remove("open");save();renderAll();
+  });
+}
+$("modalClose").onclick=()=>$("modal").classList.remove("open");
+$("modalSearch").oninput=renderPicker;
+$("tabMy").onclick=()=>{state.edit="my";save();renderAll()};
+$("tabFoe").onclick=()=>{state.edit="foe";save();renderAll()};
+$("troops").oninput=e=>{state[state.edit].troops=+e.target.value;$("troopsVal").textContent=e.target.value;save();renderCards()};
+$("morale").oninput=e=>{state[state.edit].morale=+e.target.value;$("moraleVal").textContent=e.target.value;save()};
+document.querySelectorAll("#speedSeg button").forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll("#speedSeg button").forEach(x=>x.classList.toggle("on",x===b))});
+$("btnSwap").onclick=()=>{const t=state.my;state.my=state.foe;state.foe=t;save();renderAll()};
+$("btnReset").onclick=()=>{state=defaultState();save();renderAll();$("result").style.display="none";$("batchOut").innerHTML=""};
+$("btnRandom").onclick=()=>{
+  const shuffled=[...HEROES].filter(h=>h.apt).sort(()=>Math.random()-0.5).slice(0,3);
+  const tacPool=TACTICS.filter(t=>["主动","指挥","被动"].includes(t.type));
+  const books=Object.keys(BOOKS);
+  state.foe.slots=shuffled.map(h=>{const bk=books[Math.floor(Math.random()*4)];
+    return slot(h.name,tacPool[Math.floor(Math.random()*tacPool.length)].name,tacPool[Math.floor(Math.random()*tacPool.length)].name,bk,BOOKS[bk].main[0],BOOKS[bk].sub[0])});
+  state.foe.troop=TROOPS[Math.floor(Math.random()*4)];save();renderAll();
+};
+function lineupText(){
+  const fmt=(label,c)=>label+" "+c.troop+"兵 兵力"+c.troops+" 士气"+c.morale+"\n"+c.slots.map((s,i)=>
+   (i===0?"主将 ":"副将 ")+s.hero+"（"+s.red+"红）战法："+s.tacs.join("、")+" 兵书："+s.book+"·"+s.main+"＋"+s.sub).join("\n");
+  return fmt("我方",state.my)+"\n"+fmt("敌方",state.foe);
+}
+$("btnCopy").onclick=async()=>{try{await navigator.clipboard.writeText(lineupText());$("btnCopy").textContent="已复制"}catch(e){alert(lineupText())}setTimeout(()=>$("btnCopy").textContent="复制阵容文字",1500)};
+$("btnCopyLog").onclick=async()=>{if(!lastLogText)return;try{await navigator.clipboard.writeText(lastLogText);$("btnCopyLog").textContent="已复制"}catch(e){alert(lastLogText)}setTimeout(()=>$("btnCopyLog").textContent="复制战报",1500)};
+function showDmgStats(units){
+  const max=Math.max(...units.map(u=>u.dealt),1);
+  $("dmgStats").innerHTML="<div class='ptitle' style='margin-top:10px'>伤害统计</div>"+units.map(u=>
+   `<div class="bar-row"><span class="nm">${u.side}·${u.name}</span><div class="bar-track"><div class="bar-fill" style="width:${u.dealt/max*100}%"></div></div><b>${Math.round(u.dealt)}</b><span class="note">治疗${Math.round(u.healed)}</span></div>`).join("");
+}
+$("btnSkip").onclick=()=>{skipFlag=true};
+$("btnFight").onclick=async()=>{
+  if(playing)return;playing=true;skipFlag=false;
+  $("btnSkip").style.display="";$("result").style.display="none";$("batchOut").innerHTML="";
+  const res=simulate(cfgOf("my"),cfgOf("foe"));
+  lastLogText=res.events.map(e=>e.text).join("\n");
+  const logEl=$("log");logEl.innerHTML="";
+  for(const e of res.events){
+    const div=document.createElement("div");div.textContent=e.text;
+    if(e.cls)div.className=e.cls;logEl.appendChild(div);logEl.scrollTop=logEl.scrollHeight;
+    renderCards(e.hp);
+    if(e.fx){const cards=document.querySelectorAll(".gcard");const card=cards[e.fx.target];
+      if(card){const s=document.createElement("span");s.className="dmg"+(e.fx.num>0?" heal":"");s.textContent=(e.fx.num>0?"+":"")+e.fx.num;card.appendChild(s)}}
+    if(!skipFlag)await new Promise(r=>setTimeout(r,e.cls==="round"?speed*1.6:speed*0.55));
+  }
+  $("result").style.display="block";
+  $("result").textContent=res.winner==="平局"?"平局":res.winner+"胜利";
+  $("result").style.color=res.winner==="我方"?"#8fe06a":res.winner==="敌方"?"#ff6b57":"#ffd76a";
+  showDmgStats(res.units);
+  $("btnSkip").style.display="none";playing=false;
+};
+document.querySelectorAll("[data-batch]").forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.batch;let win=0,draw=0,lose=0,remA=0,remB=0;
+  const dealt={};
+  for(let i=0;i<n;i++){const r=simulate(cfgOf("my"),cfgOf("foe"),1000+i*7919);
+    if(r.winner==="我方")win++;else if(r.winner==="平局")draw++;else lose++;
+    remA+=r.remainA;remB+=r.remainB;
+    r.units.forEach(u=>{const k=u.side+"·"+u.name;dealt[k]=(dealt[k]||0)+u.dealt/n})}
+  $("batchOut").innerHTML=`<div class="panel" style="margin:10px 0 0"><div class="ptitle">批量模拟 ${n} 场结果</div>
+  <div style="font-size:17px;line-height:1.9">我方胜 <b style="color:#8fe06a">${win}</b>（${(win/n*100).toFixed(1)}%） · 平局 <b style="color:#ffd76a">${draw}</b>（${(draw/n*100).toFixed(1)}%） · 敌方胜 <b style="color:#ff6b57">${lose}</b>（${(lose/n*100).toFixed(1)}%）<br>
+  平均剩余兵力：我方 ${Math.round(remA/n)} / 敌方 ${Math.round(remB/n)}</div>
+  <div class="note">场均伤害：${Object.entries(dealt).map(([k,v])=>k+" "+Math.round(v)).join("；")}</div></div>`;
+  $("batchOut").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("counts").textContent=`${HEROES.length}位武将 · ${TACTICS.length}个战法 · 全兵书 · 配将模拟战报`;
+renderPresets();renderAll();
+if(typeof module!=="undefined")module.exports={HEROES,TACTICS,simulate,PRESETS,BOOKS};
+</script></body></html>
